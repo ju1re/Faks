@@ -1,0 +1,41 @@
+#lock{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;background:#f1e8d6;color:#3a1418;font-family:system-ui,sans-serif;text-align:center;z-index:200}
+#lock img{border-radius:22px}#lock h1{margin:8px 0 0;font-size:26px}#lock p{margin:0 0 10px;max-width:340px;line-height:1.45}
+#lform{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px;text-align:left}#lform[hidden],.shell[hidden]{display:none}
+#geslo{font-size:17px;padding:13px 14px;border:2px solid #c3ac80;border-radius:14px;background:#fff;color:#3a1418;width:100%}
+#lform .show{display:flex;gap:8px;align-items:center;font-size:15px}#lform .show input{width:20px;height:20px}
+#lform button{background:#5b0d17;color:#f1e8d6;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:600}#lform button:disabled{opacity:.6}
+html{-webkit-text-size-adjust:100%}
+.shell{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.pill-nav{top:max(8px,env(safe-area-inset-top))}
+.dd.op .menu{display:block}
+.uc-v{position:fixed;inset:0;z-index:100;background:#2a0b11;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.uc-v header{display:flex;gap:6px;align-items:center;padding:8px;color:#e2d1ae;background:#5b0d17;font-family:system-ui,sans-serif}
+.uc-v header button{background:#7a1626;color:#e2d1ae;border:0;border-radius:12px;min-width:44px;height:44px;padding:0 12px;font-size:16px}
+.uc-v header .x{background:#d9b36c;color:#3d0810;font-weight:700}
+.uc-v header b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500}
+.uc-v header input{width:58px;height:44px;text-align:center;font-size:16px;border:0;border-radius:12px;padding:0}
+.uc-b{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+.uc-b .pg-c{display:block;margin:0 auto 10px;background:#fff;position:relative}.uc-b canvas{display:block;width:100%;height:100%}
+.uc-b iframe{width:100%;height:100%;border:0;background:#f6f3ea;display:block}.uc-b p{color:#e2d1ae;text-align:center;padding:30px;font-family:system-ui,sans-serif}
+.uc-o table{width:100%;border-collapse:collapse}.uc-o td{padding:8px 4px;border-bottom:1px solid #cdb98f;vertical-align:middle}.uc-o td:last-child{text-align:right}
+.uc-o .btn{padding:8px 14px;min-height:40px}.uc-o progress{width:100%;accent-color:#5b0d17}
+@media(max-width:720px){
+ .grid{gap:12px}.g2,.g3{grid-template-columns:1fr}
+ .pill-nav{border-radius:28px;padding:8px;gap:2px}.pill-nav .home{width:40px;height:40px}.pill-nav a,.pill-nav .dd>span{padding:9px 9px;font-size:14px}.pill-nav .ib{width:38px;height:38px;font-size:15px}
+ .dd{position:static}.dd .menu{left:8px;right:8px;min-width:0}.dd .menu a{white-space:normal;padding:11px 12px;font-size:15px}
+ .ctrl{border-radius:26px;justify-content:center}.ctrl button{min-height:42px}.pbar{order:-1;flex:1 0 100%;height:14px;margin:4px 0}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tabs button{white-space:nowrap;flex:none}
+ .tp{padding:14px;border-radius:20px}.mbox{padding:18px;border-radius:22px}.stagewrap{border-radius:14px}
+ .fcard{padding:20px;font-size:18px;min-height:220px;border-radius:22px}
+ input,select,textarea{font-size:16px}
+}
+/* telefon ležeče: video čez cel zaslon */
+@media(orientation:landscape) and (max-height:520px){
+ body.uc-video .pill-nav{display:none}
+ body.uc-video .stagewrap{width:min(100%,calc((100dvh - 74px)*16/9));margin:0 auto}
+ body.uc-video .shell{padding-top:4px}body.uc-video #main{margin-top:0}body.uc-video #main>.row:first-child{display:none}
+ body.uc-video .ctrl{flex-wrap:nowrap;margin:6px auto;padding:6px 10px}body.uc-video .ctrl button,body.uc-video .ctrl select{padding:8px 10px;font-size:14px}body.uc-video .pbar{order:0;flex:1}body.uc-video .ctrl .ask{display:none}
+}
+#lock *{box-sizing:border-box}
+@media(max-width:720px){.pill-nav a[data-go=home]{display:none}.pill-nav .dd>span,.pill-nav a{padding:9px 7px}}
+@media(orientation:landscape) and (max-height:520px){body.uc-video .stagewrap{border-radius:10px}}
