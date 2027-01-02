@@ -72,7 +72,7 @@ input,select{width:100%;min-height:50px;font-size:16px;border:1px solid #e2d3cc;
 <div id="tools"><input id="q" type="search" placeholder="Poišči delnico" aria-label="Poišči delnico"><select id="srt" aria-label="Razvrsti"><option value="v">Največja vrednost</option><option value="up">Največja rast</option><option value="dn">Največji padec</option><option value="a">Po abecedi</option></select></div>
 <div id="list"></div></section>
 <section id="sYear" hidden><div class="hd"><h2 id="yT"></h2></div><div id="yr"></div></section>
-<div class="mut" id="note"><p>Cene se med trgovanjem osvežijo približno vsakih 15 minut in so lahko zakasnjene, za Ljubljansko borzo pa veljajo zadnji zaključni tečaji. Zneski so preračunani po trenutnem tečaju, zato dobiček ne vključuje tečajnih razlik od nakupa, provizij in davkov.</p><p>Tukaj je samo ogled. Delnice dodajaš in spreminjaš v Claudu. <span id="cas"></span></p></div>
+<div class="mut" id="note"><p>Cene so iz Interactive Brokers in se posodobijo s prenosom iz Clauda, od ponedeljka do petka zvečer. Zneski so preračunani po tedanjem tečaju, zato dobiček ne vključuje tečajnih razlik od nakupa, provizij in davkov.</p><p>Tukaj je samo ogled. Delnice dodajaš in spreminjaš v Claudu. <span id="cas"></span></p></div>
 </main>
 <nav id="fab" aria-label="Meni"><button data-t="home"></button><button data-t="sec"></button><button id="add" aria-label="Dodaj delnico"></button><button data-t="list"></button><button data-t="year"></button></nav>
 <style>
@@ -100,8 +100,8 @@ details{margin-top:16px}summary{min-height:44px;display:flex;align-items:center;
 <p class="err" id="aE" hidden></p><div class="act"><button class="btn">Shrani</button><button type="button" class="ghost" id="aDel">Izbriši</button><button type="button" class="ghost" data-x>Zapri</button></div></form></dialog>
 <dialog id="dD"><div id="det"></div><div class="act"><button type="button" class="ghost" data-x>Zapri</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button>Razveljavi</button></div>
-<script>{/* Različica za GitHub: podatki so na napravi, cene v veji "cene" istega repozitorija. */
-const CENE='https://raw.githubusercontent.com/ju1re/Faks/cene/cene.json',KEY='mn-db',el=i=>document.getElementById(i),msg=t=>{el('lm').textContent=t},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+<script>{/* Različica za GitHub: samo ogled; stanje in cene prinese šifrirana datoteka podatki.json. */
+const KEY='mn-db',el=i=>document.getElementById(i),msg=t=>{el('lm').textContent=t},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const FXI={12087792:'USD',12087807:'GBP',12087817:'CHF',75015682:'PLN'};
 let docs=null,subs=[],ready;const open=new Promise(r=>ready=r);
 const put=()=>localStorage.setItem(KEY,JSON.stringify(docs)),fire=()=>subs.forEach(f=>f()),meta={fromCache:false,hasPendingWrites:false};
@@ -109,16 +109,12 @@ const snap=p=>({id:p.split('/').pop(),exists:p in docs,data:()=>docs[p],metadata
 const write=f=>{const old={...docs};f();try{put()}catch(e){docs=old;throw e}fire()};
 const doc=p=>({id:p.split('/').pop(),path:p,get:async()=>snap(p),set:async d=>write(()=>{docs[p]=d}),update:async d=>write(()=>{docs[p]={...docs[p],...d}}),delete:async()=>write(()=>{delete docs[p]}),onSnapshot:n=>{const f=()=>n(snap(p));subs.push(f);setTimeout(f)}});
 const db={doc,collection:c=>({add:async d=>{const r=doc(c+'/'+crypto.randomUUID());await r.set(d);return r},onSnapshot:n=>{const f=()=>n({docs:Object.keys(docs).filter(k=>k.startsWith(c+'/')).sort().map(snap),metadata:meta});subs.push(f);setTimeout(f)}})};
-let cat=null,catT=0;async function katalog(){if(cat&&Date.now()-catT<55e3)return cat;const r=await fetch(CENE+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});if(!r.ok)throw{code:'upstream_error'};cat=await r.json();catT=Date.now();window.CENE_AT=cat.at;return cat}
-const tools={async get_price_snapshot({contract_id_exs:l}){const c=await katalog(),o={};for(const x of l){const k=x.split('@')[0],f=FXI[k];if(f){if(c.fx[f])o[x]={last:{price:c.fx[f]}}}else if(c.q[k])o[x]={last:{price:c.q[k].p},change:{change:c.q[k].c}}}return o},
- async search_contracts({query}){const c=await katalog(),q=query.trim().toLowerCase(),s=([k,v])=>{const a=k.toLowerCase(),b=a.split('.')[0];return b===q||a===q?0:a.startsWith(q)?1:v.n.toLowerCase().startsWith(q)?2:3};return{results:Object.entries(c.q).filter(([k,v])=>(k+' '+v.n).toLowerCase().includes(q)).sort((a,b)=>s(a)-s(b)).slice(0,12).map(([k,v])=>({underlying_contract_id:k,symbol:k.split('.')[0],description:v.n,exchange:k.includes('.')?'.'+k.split('.')[1]:'ZDA',country_code:v.k,cur:v.k,sections:[{security_type:'STK'}]}))}},
- async get_account_positions(){return{positions:[]}}};
+const tools={async get_price_snapshot({contract_id_exs:l}){const k=await kv('readonly',o=>o.get('k'));if(!k||!await sveze(k))throw{code:'upstream_error'};const c=docs['state/live'],o={};window.CENE_AT=c.at;for(const x of l){const i=x.split('@')[0],f=FXI[i],q=f?c.fx[f]&&{p:c.fx[f],c:0}:c.prices[i];if(q)o[x]={last:{price:q.p},change:{change:q.c}}}return o},async get_account_positions(){return{positions:[]}}};
 window.claude={use:async k=>{await open;return k==='db'?db:k==='mcp'?{callTool:async(s,t,i)=>({payload:await tools[t](i)})}:null}};
 const kv=(m,f)=>new Promise((s,j)=>{const r=indexedDB.open('mn-kljuc',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>j(r.error);r.onsuccess=()=>{const t=r.result.transaction('kv',m),q=f(t.objectStore('kv'));t.oncomplete=()=>{r.result.close();s(q.result)};t.onerror=()=>j(t.error)}});
-/* prevzame zadnje stanje iz Clauda; ohrani novejše cene in dneve grafa, ki so samo na tej napravi */
+/* prevzame zadnje stanje iz Clauda */
 async function sveze(k){try{const r=await fetch('podatki.json',{cache:'no-cache'});if(!r.ok)return false;const P=await r.json(),a=await crypto.subtle.decrypt({name:'RSA-OAEP'},k,un(P.k)),key=await crypto.subtle.importKey('raw',a,'AES-GCM',false,['decrypt']);
- const N=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(P.iv)},key,un(P.data))));const n=N.docs,o=docs||{};for(const d in o)if(d.startsWith('history/')&&!(d in n))n[d]=o[d];
- const A=o['state/live'],B=n['state/live'];if(A&&A.at>B.at)n['state/live']={...A,prices:{...B.prices,...A.prices}};docs=n;localStorage.setItem('mn-at',N.at);put();cas();fire();return true}catch(e){return false}}
+ const N=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(P.iv)},key,un(P.data))));docs=N.docs;localStorage.setItem('mn-at',N.at);put();cas();fire();return true}catch(e){return false}}
 const cas=()=>{const t=+localStorage.getItem('mn-at');if(t)el('cas').textContent='Delnice prenesene iz Clauda '+new Date(t).toLocaleString('sl-SI',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'.'};
 function start(){cas();el('lock').remove();ready();navigator.storage?.persist?.().catch(()=>{})}
 const ask=t=>{msg(t);el('lf').hidden=false};el('pokazi').onchange=e=>{el('geslo').type=e.target.checked?'text':'password'};
@@ -132,8 +128,7 @@ el('lf').onsubmit=async e=>{e.preventDefault();const b=el('lf').querySelector('b
  catch(x){ask('Odklepanje ni uspelo. Odpri povezavo v Safariju ali Chromu, ne v zasebnem oknu.')}finally{b.disabled=false}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 try{docs=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}
-let T=0;const osvezi=()=>{if(Date.now()-T<3e5)return;T=Date.now();kv('readonly',o=>o.get('k')).then(k=>k?sveze(k):0).catch(()=>{})};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&docs)osvezi()});
-if(docs){start();osvezi()}else ask('Vpiši geslo. Na tej napravi ga potrebuješ samo enkrat.')}
+if(docs)start();else ask('Vpiši geslo. Na tej napravi ga potrebuješ samo enkrat.')}
 </script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -205,7 +200,7 @@ async function refresh(){if(busy||!mcp||!got.a||!got.h||!got.l)return;busy=1;sta
   for(const[c,i]of Object.entries(FX)){if(q[i])fx[c]=q[i].p;delete q[i]}
   L={prices:{...L.prices,...q},fx,at:window.CENE_AT||Date.now()};err='';if(Date.now()-lastSave>3e5)await save()}
  catch(e){err=why(e)}finally{busy=0;status();render()}}
-async function save(){if(!db||!got.d||!H.length)return;lastSave=Date.now();const use=new Set(H.map(h=>String(h.conid)));
+async function save(){return;if(!db||!got.d||!H.length)return;lastSave=Date.now();const use=new Set(H.map(h=>String(h.conid)));
  const prices=Object.fromEntries(Object.entries(L.prices).filter(([k])=>use.has(k)));
  try{await db.doc('state/live').set({prices,fx:L.fx,at:L.at||Date.now()});
  const c=S.cur;S.cur='EUR';const x=H.map(calc);S.cur=c;if(x.some(y=>y.no))return;const t=sum(x),per={};for(const y of x)per[y.h.app]=(per[y.h.app]||0)+y.v;const n=new Date,id=[n.getFullYear(),n.getMonth()+1,n.getDate()].map(z=>String(z).padStart(2,'0')).join('-');
