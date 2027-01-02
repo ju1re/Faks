@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="sl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#4a5141">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Compass">
+<style>body{margin:0}[hidden]{display:none!important}:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}</style>
+<title>My Daily Compass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
+<style>
+/* Layout: one calm mobile column (two on wide screens), glass cards, floating bottom bar. Single dark look by design. */
+:root{color-scheme:dark;--bg1:#4a5141;--bg2:#3b4234;--bg3:#6e6455;--ink:#f3eee2;--mut:rgba(243,238,226,.72);--gold:#e3cc9a;--cream:#e9e1cc;--olive:#333a2c;--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.15);--bad:#f0a59a;--f:Inter,-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{background:var(--bg2);color:var(--ink);font:400 14px/1.45 var(--f);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(118deg,transparent 4%,rgba(255,236,200,.22) 15%,transparent 27%,rgba(255,236,200,.08) 34%,transparent 44%),linear-gradient(180deg,var(--bg1) 0,var(--bg2) 45%,var(--bg3) 100%)}
+#app{max-width:1000px;margin:0 auto;padding-block:16px 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-weight:300;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:34px;line-height:1.12}h2{font-size:21px;margin-bottom:10px}h3{font-size:16px}
+p{margin:0}.mut{color:var(--mut)}.sm{font-size:12px}.num{font-variant-numeric:tabular-nums}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:18px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 14px 34px rgba(15,18,10,.25);min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:760px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);overflow-wrap:anywhere}
+.done{opacity:.55;text-decoration:line-through}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--glass);border-radius:999px;padding:8px 14px}
+button.pri,button.on{background:var(--cream);color:var(--olive);border-color:var(--cream);font-weight:500}
+button.ic{padding:0;width:36px;height:36px;display:inline-grid;place-items:center;flex:none}
+button.flat{border:0;background:none;padding:4px;color:var(--mut)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,select,textarea{width:100%;background:rgba(20,24,14,.28);border:1px solid var(--line);border-radius:14px;padding:9px 12px;min-width:0}
+select option{background:var(--olive)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);flex:none}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}label.f>*{color:var(--ink);font-size:14px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hero{position:relative;min-height:150px;padding:18px 4px 6px}.hero>div{position:relative;max-width:68%}.hero svg.fl{position:absolute;right:-8px;top:0;width:150px;height:165px;pointer-events:none}
+.track{position:relative;height:3px;border-radius:3px;background:rgba(255,255,255,.22);margin:14px 6px}.track i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--gold)}.track b{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;background:var(--cream);transform:translate(-50%,-50%);box-shadow:0 0 12px var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}.tiles a{color:inherit;text-decoration:none;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tile{width:100%;max-width:56px;aspect-ratio:1;border-radius:18px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line)}.tile svg.i{width:24px;height:24px}.tiles a.g .tile{background:rgba(227,204,154,.2);color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stats>div{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:10px 8px;text-align:center}.stats b{display:block;font-weight:300;font-size:20px}.stats span{font-size:11px;color:var(--mut)}
+nav{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:rgba(52,58,42,.72);border:1px solid var(--line);border-radius:28px;padding:6px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);z-index:5}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--mut);text-decoration:none;padding:7px 0;border-radius:20px}nav a[aria-current]{color:var(--gold);background:rgba(227,204,154,.14)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal>button{border-radius:12px;padding:4px 2px;min-height:56px;display:flex;flex-direction:column;align-items:stretch;gap:2px;overflow:hidden;text-align:center}.cal>button.out{opacity:.42}.cal>button.sel{border-color:var(--gold);background:rgba(227,204,154,.16)}.cal .td{color:var(--gold);font-weight:600}
+.chip{font-size:9px;line-height:1.5;border-radius:5px;white-space:nowrap;overflow:hidden;padding:0 3px;background:hsl(var(--h) 45% 62% / .34)}
+.ev{background:hsl(var(--h) 45% 62% / .24);border:1px solid hsl(var(--h) 55% 74% / .5);cursor:pointer}.ev.urg{background:rgba(220,110,95,.28);border:1.5px dashed var(--bad)}
+.tl{position:relative}.tl .hr{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:var(--mut);text-align:left;background:none;border-width:1px 0 0;border-radius:0;padding:0}.tl .bl{position:absolute;left:48px;right:0;border-radius:12px;padding:3px 10px;overflow:hidden;font-size:12px;text-align:left;color:var(--ink)}.tl .now{position:absolute;left:44px;right:0;height:2px;background:var(--gold);pointer-events:none}
+dialog{width:min(440px,calc(100vw - 24px));max-height:86vh;border:1px solid var(--line);border-radius:28px;background:rgba(66,73,55,.96);color:var(--ink);padding:20px}dialog::backdrop{background:rgba(15,18,10,.55);backdrop-filter:blur(4px)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));background:var(--cream);color:var(--olive);border-radius:999px;padding:9px 16px;max-width:calc(100vw - 32px);z-index:20}
+.rings{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;text-align:center}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.heat div{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:11px;border:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<div id="app"><p class="mut">Nalaganje…</p></div>
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={home:'M12 3l1.9 5.6L19.5 10l-5.6 1.4L12 17l-1.9-5.6L4.5 10l5.6-1.4zM19 17v4M17 19h4',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',list:'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',check:'M12 21a9 9 0 100-18 9 9 0 000 18zM8 12l3 3 5-6',cap:'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6',gym:'M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12',aim:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',l:'M15 5l-7 7 7 7',r:'M9 5l7 7-7 7',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const D=s=>new Date(s+'T00:00:00');
+const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((D(a)-D(b))/864e5);
+const dow=s=>(D(s).getDay()+6)%7;
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const dur=m=>`${Math.floor(m/60)} h ${m%60} min`;
+const fmt=s=>{const d=D(s);return `${d.getDate()}. ${d.getMonth()+1}.`};
+const DAYS=['Pon','Tor','Sre','Čet','Pet','Sob','Ned'];
+const FULL=['ponedeljek','torek','sreda','četrtek','petek','sobota','nedelja'];
+const MON=['januar','februar','marec','april','maj','junij','julij','avgust','september','oktober','november','december'];
+const HUE={Salvija:100,Nebo:205,Sivka:265,Breskev:25,Zlata:45,Roza:335,Meta:160};
+const CATS={general:'Splošno',work:'Služba',commute:'Prevoz',study:'Učenje',personal:'Osebno',exam:'Izpit'};
+const CHUE={general:'Zlata',work:'Nebo',commute:'Sivka',study:'Roza',personal:'Meta',exam:'Breskev'};
+const hue=e=>HUE[e.color]??HUE[CHUE[e.category]]??45;
+const now=()=>new Date(), today=()=>ymd(now()), nowMin=()=>now().getHours()*60+now().getMinutes();
+
+/* ---------- storage: one private document per item ---------- */
+const store=new Map(); let col=null, ready=false, notice='';
+const all=t=>[...store.values()].filter(x=>x.t===t);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const local={save(){try{localStorage.setItem('mdc',JSON.stringify([...store.values()]))}catch{toast('Ni se shranilo. Brskalnik ne dovoli shranjevanja.')}}};
+async function put(o){o.id=o.id||uid();store.set(o.id,o);render();try{if(col){const{id,...d}=o;await col.doc(id).set(JSON.parse(JSON.stringify(d)))}else local.save()}catch(e){toast('Ni se shranilo. Poskusi znova.')}}
+async function del(id){store.delete(id);render();try{if(col)await col.doc(id).delete();else local.save()}catch(e){toast('Brisanje ni uspelo.')}}
+async function boot(){
+  try{
+    const[db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);
+    const id=db&&user?await user.id():null;
+    if(id){col=db.collection('data/users/'+id);
+      const t=setTimeout(()=>{if(!ready){notice='Podatki se še nalagajo. Preveri povezavo.';ready=true;render()}},10000);
+      col.onSnapshot(s=>{clearTimeout(t);store.clear();s.docs.forEach(d=>store.set(d.id,{...structuredClone(d.data()),id:d.id}));ready=true;notice='';render()},()=>{notice='Podatkov ni bilo mogoče prebrati. Osveži stran.';ready=true;render()});
+      return}
+  }catch(e){}
+  
+  try{JSON.parse(localStorage.getItem('mdc')||'[]').forEach(o=>store.set(o.id,o))}catch{}
+  ready=true;render();
+}
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)}
+
+/* ---------- forms ---------- */
+function form(title,fields,onSave,onDelete){
+  const d=$('#dlg');
+  const h=f=>{const v=f.v??'',id='f_'+f.k;
+    if(f.type==='check')return `<label class="row"><input type="checkbox" id="${id}" ${v?'checked':''}> ${f.l}</label>`;
+    if(f.type==='days')return `<div class="sm mut">${f.l}<div class="row wrap" style="gap:4px;margin-top:4px">${DAYS.map((n,i)=>`<label class="row" style="gap:3px"><input type="checkbox" name="${id}" value="${i}" ${(v||[]).includes(i)?'checked':''}>${n}</label>`).join('')}</div></div>`;
+    if(f.options)return `<label class="f">${f.l}<select id="${id}">${f.options.map(([a,b])=>`<option value="${esc(a)}" ${a==v?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
+    if(f.type==='area')return `<label class="f">${f.l}<textarea id="${id}" rows="3">${esc(v)}</textarea></label>`;
+    return `<label class="f">${f.l}<input id="${id}" type="${f.type||'text'}" value="${esc(v)}" ${f.req?'required':''} ${f.type==='number'?'step="any" min="0"':''}></label>`};
+  d.innerHTML=`<form class="list"><h2>${esc(title)}</h2>${fields.map(h).join('')}<div class="row" style="margin-top:8px"><button class="pri grow">Shrani</button>${onDelete?'<button type="button" id="fdel">Izbriši</button>':''}<button type="button" id="fx">Prekliči</button></div></form>`;
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();const o={};fields.forEach(f=>{const el=d.querySelector('#f_'+f.k);
+    o[f.k]=f.type==='days'?[...d.querySelectorAll(`[name=f_${f.k}]:checked`)].map(x=>+x.value):f.type==='check'?el.checked:f.type==='number'?(el.value===''?null:+el.value):el.value.trim()});d.close();onSave(o)};
+  d.querySelector('#fx').onclick=()=>d.close();
+  if(onDelete)d.querySelector('#fdel').onclick=()=>{d.close();onDelete()};
+  d.showModal();
+}
+
+/* ---------- calendar logic ---------- */
+function occurs(e,day){
+  if(day<e.date||(e.skip||[]).includes(day))return false;
+  if(e.rec==='none'||!e.rec)return day<=(e.end_date||e.date);
+  if(e.until&&day>e.until)return false;
+  if(e.rec==='daily')return true;
+  if(e.rec==='weekdays')return dow(day)<5;
+  return e.days?.length?e.days.includes(dow(day)):dow(day)===dow(e.date);
+}
+const evOn=(day,list)=>(list||all('event')).filter(e=>occurs(e,day)).sort((a,b)=>a.start.localeCompare(b.start));
+function free(day,list){let cur=300;const out=[];for(const e of evOn(day,list)){const s=mins(e.start),n=mins(e.end);if(n<=s)continue;if(s>cur)out.push([cur,s]);cur=Math.max(cur,n)}if(cur<1440)out.push([cur,1440]);return out}
+function slot(day,len,list,from=420,to=1380){if(day===today())from=Math.max(from,Math.ceil(nowMin()/15)*15);for(const[s,e]of free(day,list)){const a=Math.max(s,from);if(Math.min(e,to)-a>=len)return a}return null}
+
+/* study plan: spread hours evenly over free days before the review window */
+function plan(extra){
+  const events=extra||all('event').filter(e=>e.source!=='study'), t0=today(), reserved=[], per={};
+  for(const ex of all('exam').sort((a,b)=>a.date.localeCompare(b.date))){
+    const total=Math.ceil(ex.pages/(ex.pph||setting().pph)), last=add(ex.date,-(ex.review??7)-1), days=[];
+    for(let d=t0;d<=last;d=add(d,1)){if((ex.skip||[]).includes(d))continue;
+      const f=free(d,events.concat(reserved)).reduce((s,[a,b])=>s+b-a,0)/60;
+      days.push({d,cap:Math.min(5,Math.max(0,f-3.5)),custom:ex.hours?.[d],h:0})}
+    let rest=total;days.forEach(x=>{if(x.custom!=null){x.h=x.custom;rest-=x.h}});
+    let open=days.filter(x=>x.custom==null&&x.cap>=.5);
+    // spread in half hours, always to the emptiest day
+    while(rest>0&&open.length){open.sort((a,b)=>a.h-b.h||a.d.localeCompare(b.d));const x=open[0];const step=Math.min(Math.max(.5,Math.min(1,rest/open.length)),rest);if(x.h+step>x.cap){open.shift();continue}x.h+=step;rest-=step}
+    const blocks=[];
+    days.sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{let need=Math.round(x.h*60);const ranges=[];
+      for(const[from,to]of[[540,720],[1020,1260],[420,1380]]){while(need>0){const len=Math.min(120,need);const s=slot(x.d,len,events.concat(reserved),from,to);if(s==null)break;const b={date:x.d,start:hm(s),end:hm(s+len),rec:'none'};reserved.push(b);ranges.push(b);need-=len}if(need<=0)break}
+      if(x.h>0)blocks.push({date:x.d,h:x.h,ranges,missing:need/60})});
+    per[ex.id]={total,blocks,short:Math.max(0,rest)};
+  }
+  return per;
+}
+const setting=()=>store.get('settings')||{pph:20};
+
+async function runPlanner(o){
+  for(const e of all('event'))if(e.date>=o.from&&((o.study&&e.source==='study')||(o.walk&&e.source==='walk')||(o.urgent&&e.source==='urgent')))store.delete(e.id),col&&await col.doc(e.id).delete().catch(()=>{});
+  const made=[], base=all('event');
+  const mk=(title,date,s,len,category,source,extra)=>made.push({t:'event',title,date,start:hm(s),end:hm(s+len),rec:'none',category,source,...extra});
+  if(o.study){const p=plan(base.filter(e=>e.source!=='study'));for(const ex of all('exam'))for(const b of p[ex.id].blocks)if(b.date>=o.from)for(const r of b.ranges)mk('Učenje: '+ex.subject,b.date,mins(r.start),mins(r.end)-mins(r.start),'study','study',{examId:ex.id})}
+  if(o.walk)for(let i=0;i<o.days;i++){const d=add(o.from,i),l=base.concat(made),len=o.walkMin;const s=slot(d,len,l,960,1230)??slot(d,len,l);if(s!=null)mk('Sprehod',d,s,len,'personal','walk',{color:'Meta'})}
+  if(o.urgent)for(const k of all('task').filter(k=>k.urgent&&!k.done)){const len=Math.max(15,k.min||30);for(let i=0;i<14;i++){const d=add(o.from,i),c=k.byDay?.[dow(d)]||{from:k.cFrom,to:k.cTo};const s=slot(d,len,base.concat(made),c.from?mins(c.from):420,c.to?mins(c.to):1380);if(s!=null){mk(k.title,d,s,len,'personal','urgent',{urgent:true});break}}}
+  for(const e of made)await put(e);
+  render();toast(made.length?`Dodanih vnosov: ${made.length}`:'Ni novih predlogov.');
+}
+
+function eventForm(e,day){
+  const edit=!!e, rec=edit&&e.rec!=='none'||edit&&e.end_date>e.date;
+  e=e||{date:day,start:'09:00',end:'10:00',category:'general',color:'',rec:'none'};
+  const f=[...(rec?[{k:'scope',l:'Spremeni',v:'day',options:[['day','Samo ta dan'],['all','Celoten ponavljajoči vnos']]}]:[]),
+    {k:'title',l:'Naslov',v:e.title,req:1},{k:'date',l:'Datum',type:'date',v:e.date,req:1},
+    {k:'start',l:'Začetek',type:'time',v:e.start,req:1},{k:'end',l:'Konec',type:'time',v:e.end,req:1},
+    {k:'category',l:'Kategorija',v:e.category,options:Object.entries(CATS)},
+    {k:'color',l:'Barva',v:e.color,options:[['','Po kategoriji'],...Object.keys(HUE).map(k=>[k,k])]},
+    {k:'rec',l:'Ponavljanje',v:e.rec,options:[['none','Brez'],['weekdays','Pon–Pet'],['daily','Vsak dan'],['weekly','Tedensko']]},
+    {k:'days',l:'Dnevi (pri tedenskem)',type:'days',v:e.days},{k:'until',l:'Ponavljaj do',type:'date',v:e.until},
+    {k:'end_date',l:'Traja do datuma (večdnevni dogodek)',type:'date',v:e.end_date},
+    {k:'location',l:'Lokacija',v:e.location},{k:'remind',l:'Opomni (dni prej)',type:'number',v:e.remind},
+    {k:'urgent',l:'Nujno',type:'check',v:e.urgent},{k:'month',l:'Pokaži napis v mesečnem koledarju',type:'check',v:e.month}];
+  form(edit?'Uredi dogodek':'Nov dogodek',f,async o=>{
+    const{scope,...v}=o;
+    if(v.end<=v.start)return toast('Konec mora biti po začetku. Dogodek ni shranjen.');
+    let saved;
+    if(edit&&rec&&scope==='day'){await put({...e,skip:[...(e.skip||[]),day]});saved={...e,...v,id:null,date:day,rec:'none',end_date:'',until:'',days:[],skip:[]}}
+    else{if(edit&&rec&&v.date===e.date)v.date=e.date;saved={...e,...v,t:'event'}}
+    await put(saved);
+    // move automatic blocks out of the way
+    const d=saved.date;for(const a of evOn(d).filter(a=>a.source&&a.id!==saved.id&&a.start<saved.end&&a.end>saved.start)){const len=mins(a.end)-mins(a.start),s=slot(d,len,all('event').filter(x=>x.id!==a.id));if(s!=null){await put({...a,start:hm(s),end:hm(s+len)});toast('Samodejni blok sem prestavila.')}}
+  },edit?()=>delEvent(e,day):null);
+}
+async function delEvent(e,day){
+  if(e.source==='study'){const ex=store.get(e.examId),len=mins(e.end)-mins(e.start);
+    if(ex){const others=all('event').filter(x=>x.id!==e.id);
+      for(let d=add(day>=today()?day:add(today(),-1),1);d<=add(ex.date,-(ex.review??7)-1);d=add(d,1)){
+        if((ex.skip||[]).includes(d))continue;const used=evOn(d,others).filter(x=>x.source==='study').reduce((s,x)=>s+mins(x.end)-mins(x.start),0);
+        if(used+len>Math.min(5,ex.hours?.[d]??5)*60)continue;const s=slot(d,len,others);
+        if(s!=null){await put({...e,date:d,start:hm(s),end:hm(s+len)});return toast(`Učenje prestavljeno na ${fmt(d)} ob ${hm(s)}.`)}}
+      return toast('Pred ponavljanjem ni prostega termina, zato učenje ostane.')}}
+  if((e.rec&&e.rec!=='none')||e.end_date>e.date)await put({...e,skip:[...(e.skip||[]),day]});else await del(e.id);
+  toast('Izbrisano.');
+}
+
+/* ---------- views ---------- */
+let route='danes', sel=today(), month=today().slice(0,7), smonth=today().slice(0,7), filter='open', ftab='izpiti';
+const A={};
+const btn=(a,arg,label,cls='',aria='')=>`<button class="${cls}" data-a="${a}" data-arg="${esc(arg)}" ${aria?`aria-label="${aria}"`:''}>${label}</button>`;
+const xbtn=(a,id)=>btn(a,id,ic('x'),'flat','Izbriši');
+const head=(t,extra='')=>`<div class="row between wrap" style="padding:10px 4px 0"><h1>${t}</h1><div class="row wrap">${extra}</div></div>`;
+const chk=(a,id,on,label)=>`<input type="checkbox" data-c="${a}" data-arg="${esc(id)}" ${on?'checked':''} aria-label="${esc(label)}">`;
+const empty=t=>`<p class="mut">${t}</p>`;
+const evRow=(e,day)=>`<div class="item ev ${e.urgent?'urg':''}" style="--h:${hue(e)}" data-a="editEv" data-arg="${e.id}|${day}" role="button" tabindex="0"><div class="grow"><b style="font-weight:500">${esc(e.title)}</b><div class="sm mut">${e.start}–${e.end} · ${CATS[e.category]||''}${e.location?' · '+esc(e.location):''}</div></div></div>`;
+const FLOWER=`<svg class="fl" viewBox="0 0 150 165" aria-hidden="true"><defs><radialGradient id="pt" cx="50%" cy="80%" r="85%"><stop offset="0" stop-color="#d9d3b4"/><stop offset=".6" stop-color="#f6f2e4"/><stop offset="1" stop-color="#cfc9b2"/></radialGradient><filter id="bl"><feGaussianBlur stdDeviation="3"/></filter></defs><path d="M88 82C92 112 100 134 118 164" stroke="#788460" stroke-width="3" fill="none"/><g fill="#79865c" opacity=".75" filter="url(#bl)"><path d="M100 124C70 104 52 120 42 138C66 146 90 140 100 124Z"/><path d="M108 140C128 112 146 112 152 116C146 138 130 148 108 140Z"/></g><g fill="url(#pt)" stroke="#b9b39a" stroke-width=".6"><path d="M88 84C52 82 40 58 46 30C70 36 86 56 88 84Z"/><path d="M88 84C122 82 134 58 128 30C104 36 90 56 88 84Z"/><path d="M88 86C62 70 62 38 86 12C112 38 114 70 88 86Z"/><path d="M88 86C66 88 50 74 48 56C70 54 84 68 88 86Z"/><path d="M88 86C110 88 126 74 128 56C106 54 92 68 88 86Z"/></g></svg>`;
+const QUOTES=['Majhni koraki vsak dan pripeljejo daleč.','Vdihni mir. Izdihni vse ostalo.','Ni treba vsega naenkrat, dovolj je začeti.','Danes naredi nekaj, za kar ti bo jutrišnja ti hvaležna.','Doslednost premaga popolnost.','Počitek je del načrta.','Ena stran za drugo.'];
+
+function progress(g){const t=today();let from=t;if(g.period==='weekly')from=add(t,-dow(t));if(g.period==='monthly')from=t.slice(0,8)+'01';return all('prog').filter(p=>p.goal===g.id&&p.date>=from&&p.date<=t).reduce((s,p)=>s+p.v,0)}
+const todays=()=>all('task').filter(k=>k.done?k.doneAt===today():(!k.due||k.due<=today()));
+const taskLi=k=>`<div class="item">${chk('task',k.id,k.done,k.title)}<div class="grow ${k.done?'done':''}" data-a="editTask" data-arg="${k.id}" role="button" tabindex="0">${esc(k.title)}<div class="sm mut">${[k.urgent?'<span style="color:var(--bad)">nujno</span>':'',k.prio==='high'?'visoka':k.prio==='low'?'nizka':'',k.due?'do '+fmt(k.due):'',k.min?'~'+k.min+' min':'',k.cFrom&&k.cTo?`kontakt ${k.cFrom}–${k.cTo}`:''].filter(Boolean).join(' · ')}</div></div>${xbtn('del',k.id)}</div>`;
+
+const V={};
+V.danes=()=>{
+  const t=today(),n=nowMin(),h=now().getHours(),ev=evOn(t),tk=todays(),goals=all('goal');
+  const done=tk.filter(k=>k.done).length, freeM=free(t).reduce((s,[a,b])=>s+b-a,0);
+  const ts=tk.length?done/tk.length*100:0, es=ev.length?ev.filter(e=>e.doneOn?.includes(t)).length/ev.length*100:0, gs=goals.length?goals.reduce((s,g)=>s+Math.min(100,progress(g)/g.target*100),0)/goals.length:0;
+  const due=all('asg').filter(a=>!a.done&&diff(a.due,t)>=0&&diff(a.due,t)<=(a.remind??7)).sort((a,b)=>a.due.localeCompare(b.due));
+  const urg=all('task').filter(k=>!k.done&&k.due>t&&diff(k.due,t)<=30&&(k.urgent||k.prio==='high')).sort((a,b)=>a.due.localeCompare(b.due));
+  const up=[];for(let i=0;i<=30;i++){const d=add(t,i);for(const e of evOn(d))if(e.remind>0&&i<=e.remind)up.push([e,d,i])}
+  const soon=i=>i===0?'danes':i===1?'jutri':'čez '+i+' dni';
+  const line=(a,b,c)=>`<div class="item"><div class="grow">${esc(a)}<div class="sm mut">${esc(b)}</div></div><span class="sm" style="color:var(--gold)">${c}</span></div>`;
+  return `<header class="hero">${FLOWER}<div><h1>${h>=4&&h<10?'Dobro jutro':h>=10&&h<18?'Dober dan':'Dober večer'}</h1><p class="mut" style="margin-top:12px">${QUOTES[diff(t,'2027-01-01')%7<0?0:diff(t,'2027-01-01')%7]}</p></div></header>
+  <section class="card"><div class="sm mut row">${ic('clock')} ${FULL[dow(t)]}, ${now().getDate()}. ${MON[now().getMonth()]}</div>
+    <h2 style="margin:10px 0 0;font-size:28px">${dur(freeM)} prosto</h2><p class="sm mut">med 5.00 in 24.00</p>
+    <div class="track"><i style="width:${n/14.4}%"></i><b style="left:${n/14.4}%"></b></div>
+    <div class="row between sm mut num"><span>${hm(n)}</span><span>${Math.round(n/14.4)} % dneva mimo</span><span>24:00</span></div></section>
+  <section class="card"><h3 style="margin-bottom:10px">Kategorije</h3><div class="tiles">${NAV.slice(1).map(([k,l,i],x)=>`<a href="#${k}" class="${x===1||x===4?'g':''}"><span class="tile">${ic(i)}</span>${l}</a>`).join('')}</div></section>
+  <div class="stats num"><div><b style="color:var(--gold)">${Math.round((ts+es+gs)/3)} %</b><span>Ocena</span></div><div><b>${done}/${tk.length}</b><span>Opravila</span></div><div><b>${Math.round(es)} %</b><span>Dogodki</span></div><div><b>${Math.round(gs)} %</b><span>Cilji</span></div></div>
+  ${due.length?`<section class="card"><h2>Prihajajoče obveznosti</h2><div class="list">${due.map(a=>line(a.subject+' · '+a.title,'Rok '+fmt(a.due),soon(diff(a.due,t)))).join('')}</div></section>`:''}
+  ${urg.length?`<section class="card"><h2>Prihajajoča opravila</h2><div class="list">${urg.map(k=>line(k.title,'Rok '+fmt(k.due),soon(diff(k.due,t)))).join('')}</div></section>`:''}
+  ${up.length?`<section class="card"><h2>Kmalu v koledarju</h2><div class="list">${up.map(([e,d,i])=>line(e.title,`${fmt(d)} · ${e.start}–${e.end}`,soon(i))).join('')}</div></section>`:''}
+  <div class="cols"><section class="card"><h2>Opravila za danes</h2><form class="row" data-f="quick" style="margin-bottom:10px"><input id="qt" placeholder="Dodaj opravilo…" aria-label="Novo opravilo"><button class="ic pri" aria-label="Dodaj">${ic('plus')}</button></form><div class="list">${tk.map(taskLi).join('')||empty('Vse opravljeno.')}</div></section>
+  <section class="card"><h2>Cilji</h2><div class="list">${goals.map(g=>{const v=progress(g),p=Math.min(100,v/g.target*100),tv=all('prog').find(x=>x.goal===g.id&&x.date===t)?.v??'';return `<div class="item"><div class="grow">${esc(g.name)}<div class="sm mut num">${v.toLocaleString('sl-SI')} / ${g.target.toLocaleString('sl-SI')} ${esc(g.unit)}</div><div class="track" style="margin:8px 0 2px"><i style="width:${p}%"></i></div></div><input type="number" id="g${g.id}" data-c="prog" data-arg="${g.id}" value="${tv}" placeholder="danes" aria-label="Danes: ${esc(g.name)}" style="width:86px"></div>`}).join('')||empty('Dodaj prvi cilj v zavihku <a href="#cilji" style="color:var(--gold)">Cilji</a>.')}</div></section></div>
+  <section class="card"><div class="row between"><h2>Današnji urnik</h2>${btn('newEv',t,ic('plus'),'ic','Nov dogodek')}</div>
+    ${ev.length?`<div class="list" style="margin-bottom:12px">${ev.map(e=>`<div class="row">${chk('evdone',e.id,e.doneOn?.includes(t),e.title)}<div class="grow">${evRow(e,t)}</div></div>`).join('')}</div>`:''}
+    <div class="tl" style="height:${19*38}px">${Array.from({length:19},(_,i)=>`<button class="hr" style="top:${i*38}px;height:38px" data-a="newAt" data-arg="${i+5}" aria-label="Nov vnos ob ${i+5}.00">${pad(i+5)}:00</button>`).join('')}${ev.map(e=>`<button class="bl ev ${e.urgent?'urg':''}" style="--h:${hue(e)};top:${Math.max(0,(mins(e.start)-300)/60*38)}px;height:${Math.max(24,(mins(e.end)-Math.max(300,mins(e.start)))/60*38-2)}px" data-a="editEv" data-arg="${e.id}|${t}">${esc(e.title)} · ${e.start}</button>`).join('')}${n>=300?`<div class="now" style="top:${(n-300)/60*38}px"></div>`:''}</div></section>`;
+};
+V.koledar=()=>{
+  const first=month+'-01',start=add(first,-dow(first)),d0=D(first);
+  const cells=Array.from({length:42},(_,i)=>{const d=add(start,i),l=evOn(d);return `<button data-a="day" data-arg="${d}" class="${d.slice(0,7)!==month?'out':''} ${d===sel?'sel':''}" aria-label="${fmt(d)}, dogodkov: ${l.length}"><span class="num ${d===today()?'td':''}">${+d.slice(8)}</span>${l.filter(e=>e.month||e.urgent).slice(0,2).map(e=>`<span class="chip" style="--h:${e.urgent?5:hue(e)}">${esc(e.title)}</span>`).join('')}${l.length?`<span style="font-size:9px;color:var(--gold)">${'•'.repeat(Math.min(4,l.length))}</span>`:''}</button>`}).join('');
+  return head('Koledar',btn('newEv',sel,'Dodaj','pri'))+`<section class="card" style="padding:12px"><div class="row between" style="margin-bottom:8px">${btn('month',-1,ic('l'),'ic','Prejšnji mesec')}<h3>${MON[d0.getMonth()]} ${d0.getFullYear()}</h3>${btn('month',1,ic('r'),'ic','Naslednji mesec')}</div><div class="cal sm mut" style="text-align:center">${DAYS.map(x=>`<span>${x}</span>`).join('')}</div><div class="cal" style="margin-top:4px">${cells}</div></section>
+  <section class="card"><h2>${FULL[dow(sel)]}, ${fmt(sel)}</h2><div class="list">${evOn(sel).map(e=>evRow(e,sel)).join('')||empty('Ta dan je še prazen.')}</div><div class="row wrap" style="margin-top:12px">${btn('wfh',sel,'Delo od doma')}${btn('off',sel,'Sem prosta')}${btn('clearDay',sel,'Počisti samodejne')}</div></section>
+  <section class="card"><h2>Razporejanje</h2><div class="row wrap">${btn('planner','','Razporedi (izberi kaj)','pri')}${btn('routine','','Služba in prevoz')}${btn('clearAll','','Izbriši vse samodejne')}</div></section>`;
+};
+V.opravila=()=>{const l=all('task').filter(k=>filter==='all'||(filter==='done')===!!k.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+  return head('Opravila',btn('newTask','','Dodaj','pri'))+`<div class="row">${[['open','Aktivna'],['all','Vsa'],['done','Opravljena']].map(([k,v])=>btn('filter',k,v,filter===k?'on':'')).join('')}</div><section class="card"><div class="list">${l.map(taskLi).join('')||empty('Ni opravil.')}</div></section>`};
+V.faks=()=>{
+  let body='';
+  if(ftab==='izpiti'){const p=plan(),ex=all('exam').sort((a,b)=>a.date.localeCompare(b.date));
+    body=`<div class="row between wrap">${btn('newExam','','Dodaj izpit','pri')}<label class="row sm mut">Strani na uro <input type="number" id="pph" data-c="pph" value="${setting().pph}" style="width:80px"></label></div>${ex.map(e=>{const q=p[e.id];return `<section class="card"><div class="row"><div class="grow"><h2 style="margin:0">${esc(e.subject)}</h2><p class="sm mut">${fmt(e.date)} · ${e.pages} strani · zadnjih ${e.review??7} dni ponavljanje</p></div>${btn('editExam',e.id,'Uredi')}</div><p style="margin:10px 0">Skupaj <b>${q.total} h</b>${q.blocks[0]?' · začni '+fmt(q.blocks[0].date):''}${q.short>0?` · <span style="color:var(--bad)">zmanjka ${q.short} h</span>`:''}</p><div class="list" style="max-height:280px;overflow:auto">${q.blocks.map(b=>`<div class="item"><span class="num" style="width:52px">${fmt(b.date)}</span><input type="number" step="0.5" min="0" max="12" id="h${e.id}${b.date}" data-c="hours" data-arg="${e.id}|${b.date}" value="${b.h}" aria-label="Ure ${fmt(b.date)}" style="width:70px"><span class="grow sm mut">${b.ranges.map(r=>r.start+'–'+r.end).join(', ')}</span>${btn('skip',e.id+'|'+b.date,'Preskoči','sm')}</div>`).join('')}</div>${e.skip?.length?`<p class="sm mut" style="margin-top:10px">Preskočeni: ${e.skip.slice().sort().map(d=>btn('unskip',e.id+'|'+d,fmt(d)+' ×','flat')).join(' ')}</p>`:''}<div style="margin-top:8px">${btn('skipRange',e.id,'Preskoči obdobje')}</div></section>`}).join('')||`<section class="card">${empty('Dodaj izpit in načrt učenja se izračuna sam. V koledar ga vpišeš z »Razporedi«.')}</section>`}`}
+  else if(ftab==='magistrska'){body=`<div class="cols">${[['urgent','Nujno'],['idea','Ideje']].map(([c,n])=>`<section class="card"><h2>${n}</h2><form class="row" data-f="note:${c}" style="margin-bottom:10px"><input id="n${c}" placeholder="Vpiši in pritisni Enter" aria-label="${n}"><button class="ic pri" aria-label="Dodaj">${ic('plus')}</button></form><div class="list">${all('note').filter(x=>x.cat===c).sort((a,b)=>!!a.done-!!b.done).map(x=>`<div class="item">${chk('note',x.id,x.done,x.title)}<div class="grow ${x.done?'done':''}" data-a="editNote" data-arg="${x.id}" role="button" tabindex="0">${esc(x.title)}${x.notes?`<div class="sm mut">${esc(x.notes)}</div>`:''}</div>${xbtn('del',x.id)}</div>`).join('')||empty('Še nič.')}</div></section>`).join('')}</div>`}
+  else{const l=all('asg').filter(a=>a.kind===ftab).sort((a,b)=>a.due.localeCompare(b.due));body=`<div>${btn('newAsg','','Dodaj','pri')}</div><section class="card"><div class="list">${l.map(a=>`<div class="item">${chk('asg',a.id,a.done,a.title)}<div class="grow ${a.done?'done':''}" data-a="editAsg" data-arg="${a.id}" role="button" tabindex="0">${esc(a.subject)} · ${esc(a.title)}<div class="sm mut">Rok ${fmt(a.due)}${a.done?'':' · '+(diff(a.due,today())>=0?diff(a.due,today())+' dni':'zamuda '+-diff(a.due,today())+' dni')}</div>${a.notes?`<div class="sm mut">${esc(a.notes)}</div>`:''}</div>${xbtn('del',a.id)}</div>`).join('')||empty('Še ni vnosov.')}</div></section>`}
+  return head('Faks')+`<div class="row wrap">${[['izpiti','Izpiti'],['seminarska','Seminarske'],['druga','Druge obveznosti'],['magistrska','Magistrska']].map(([k,v])=>btn('ftab',k,v,ftab===k?'on':'')).join('')}</div>`+body};
+const PER={daily:'Dnevno',weekly:'Tedensko',monthly:'Mesečno'}, MET={minutes:'min',sessions:'krat',steps:'korakov'};
+V.sport=()=>{const s=all('sport').sort((a,b)=>b.date.localeCompare(a.date)),t=today(),[y,m]=smonth.split('-').map(Number),prev=ymd(new Date(y,m-2,1)).slice(0,7),sum=p=>s.filter(x=>x.date.startsWith(p)).reduce((a,x)=>a+(x.min||0),0),d=sum(smonth)-sum(prev);
+  const val=g=>{const from=g.period==='daily'?t:g.period==='weekly'?add(t,-dow(t)):t.slice(0,8)+'01';const l=s.filter(x=>x.date>=from&&x.date<=t&&(!g.sport||x.sport===g.sport));return g.metric==='sessions'?l.length:l.reduce((a,x)=>a+((g.metric==='minutes'?x.min:x.steps)||0),0)};
+  return head('Šport',btn('newTarget','','Nov cilj')+btn('newSport','','Vpiši aktivnost','pri'))+`<section class="card"><h2>Moji cilji</h2><div class="rings">${all('target').map(g=>{const v=val(g),p=Math.min(1,v/g.value),c=2*Math.PI*46;return `<div><svg viewBox="0 0 110 110" width="104" height="104" role="img" aria-label="${Math.round(p*100)} %"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="7"/><circle cx="55" cy="55" r="46" fill="none" stroke="#e3cc9a" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 55 55)" opacity="${p?1:0}"/><text x="55" y="61" text-anchor="middle" fill="#f3eee2" font-size="20" font-weight="300">${Math.round(p*100)}%</text></svg><div>${esc(g.name||g.sport||PER[g.period])}</div><div class="sm mut">${v} / ${g.value} ${MET[g.metric]}</div>${xbtn('del',g.id)}</div>`}).join('')||empty('Še nimaš ciljev.')}</div></section>
+  <section class="card"><div class="row between">${btn('smonth',-1,ic('l'),'ic','Prejšnji mesec')}<h3>${MON[m-1]} ${y}</h3>${btn('smonth',1,ic('r'),'ic','Naslednji mesec')}</div><p style="margin:10px 0">Skupaj <b>${dur(sum(smonth))}</b> · ${d>0?'+':''}${d} min glede na prejšnji mesec</p><div class="heat num">${Array.from({length:new Date(y,m,0).getDate()},(_,i)=>{const day=`${smonth}-${pad(i+1)}`,v=s.filter(x=>x.date===day).reduce((a,x)=>a+x.min,0);return `<div style="background:rgba(227,204,154,${Math.min(1,v/60)*.75});${v>30?'color:#333a2c':''}" title="${v} min">${i+1}</div>`}).join('')}</div></section>
+  <section class="card"><h2>Zgodovina</h2><div class="list">${s.slice(0,50).map(x=>`<div class="item">${ic('gym')}<div class="grow">${esc(x.sport)}${x.min?' · '+x.min+' min':''}${x.steps?' · '+x.steps+' korakov':''}<div class="sm mut">${fmt(x.date)}${x.notes?' · '+esc(x.notes):''}</div></div>${xbtn('del',x.id)}</div>`).join('')||empty('Še nimaš vpisanih aktivnosti.')}</div></section>`};
+const PRE=[['Koraki','korakov',10000,'daily'],['Voda','kozarcev',8,'daily'],['Spanec','ur',8,'daily'],['Branje','min',30,'daily'],['Mesečni koraki','korakov',270000,'monthly'],['Tedenska vadba','min',180,'weekly']];
+V.cilji=()=>head('Cilji',btn('newGoal','','Svoj cilj','pri'))+`<section class="card"><p class="sm mut" style="margin-bottom:8px">Hitri dodaj</p><div class="row wrap">${PRE.map((p,i)=>btn('preset',i,`${p[0]} ${p[2]} ${p[1]}`)).join('')}</div></section><section class="card"><div class="list">${all('goal').map(g=>`<div class="item"><div class="grow" data-a="editGoal" data-arg="${g.id}" role="button" tabindex="0">${esc(g.name)}<div class="sm mut">${g.target} ${esc(g.unit)} · ${PER[g.period].toLowerCase()}</div></div>${xbtn('del',g.id)}</div>`).join('')||empty('Ni ciljev.')}</div></section><p class="sm mut">Napredek vpisuješ na zavihku Danes.</p>`;
+
+const NAV=[['danes','Danes','home'],['koledar','Koledar','cal'],['opravila','Opravila','list'],['faks','Faks','cap'],['sport','Šport','gym'],['cilji','Cilji','aim']];
+function render(){
+  if(!ready)return;
+  const a=document.activeElement,keep=a&&a.id&&$('#app').contains(a)?[a.id,a.value]:null;
+  $('#app').innerHTML=(notice?`<p class="sm mut">${notice}</p>`:'')+V[route]();
+  $('#nav').innerHTML=NAV.map(([k,l,i])=>`<a href="#${k}" ${k===route?'aria-current="page"':''}>${ic(i)}${l}</a>`).join('');
+  if(keep){const e=document.getElementById(keep[0]);if(e){if(e.type!=='checkbox')e.value=keep[1];e.focus({preventScroll:true})}}
+}
+
+/* ---------- actions ---------- */
+function taskForm(k){const x=k||{prio:'normal'};form(k?'Uredi opravilo':'Novo opravilo',[{k:'title',l:'Kaj moraš opraviti?',v:x.title,req:1},{k:'prio',l:'Prioriteta',v:x.prio,options:[['low','Nizka'],['normal','Srednja'],['high','Visoka']]},{k:'due',l:'Rok',type:'date',v:x.due},{k:'min',l:'Ocenjen čas (min)',type:'number',v:x.min},{k:'urgent',l:'Nujno',type:'check',v:x.urgent},{k:'cFrom',l:'Kontakt dosegljiv od',type:'time',v:x.cFrom},{k:'cTo',l:'Kontakt dosegljiv do',type:'time',v:x.cTo},{k:'byDays',l:'Drugačen čas ob teh dneh',type:'days',v:Object.keys(x.byDay||{}).map(Number)},{k:'dFrom',l:'Od (izbrani dnevi)',type:'time',v:Object.values(x.byDay||{})[0]?.from},{k:'dTo',l:'Do (izbrani dnevi)',type:'time',v:Object.values(x.byDay||{})[0]?.to}],o=>{const{byDays,dFrom,dTo,...v}=o;v.byDay=dFrom&&dTo?Object.fromEntries(byDays.map(d=>[d,{from:dFrom,to:dTo}])):{};put({...x,...v,t:'task'})},k?()=>del(k.id):null)}
+const examForm=e=>form(e?'Uredi izpit':'Nov izpit',[{k:'subject',l:'Predmet',v:e?.subject,req:1},{k:'date',l:'Datum izpita',type:'date',v:e?.date,req:1},{k:'pages',l:'Strani',type:'number',v:e?.pages,req:1},{k:'review',l:'Dni ponavljanja',type:'number',v:e?.review??7},{k:'pph',l:'Strani na uro (neobvezno)',type:'number',v:e?.pph}],o=>put({...e,...o,t:'exam'}),e?()=>del(e.id):null);
+const asgForm=a=>form(a?'Uredi':'Nova obveznost',[{k:'subject',l:'Predmet',v:a?.subject},{k:'title',l:'Naslov',v:a?.title,req:1},{k:'due',l:'Rok',type:'date',v:a?.due,req:1},{k:'remind',l:'Opomni (dni prej)',type:'number',v:a?.remind??7},{k:'notes',l:'Opombe',type:'area',v:a?.notes}],o=>put({kind:ftab,...a,...o,t:'asg'}),a?()=>del(a.id):null);
+const goalForm=g=>form(g?'Uredi cilj':'Nov cilj',[{k:'name',l:'Ime',v:g?.name,req:1},{k:'unit',l:'Enota',v:g?.unit},{k:'target',l:'Cilj',type:'number',v:g?.target,req:1},{k:'period',l:'Obdobje',v:g?.period||'daily',options:Object.entries(PER)}],o=>o.target>0?put({...g,...o,t:'goal'}):toast('Cilj mora biti večji od 0.'),g?()=>del(g.id):null);
+const shift=(ym,n)=>{const[y,m]=ym.split('-').map(Number);return ymd(new Date(y,m-1+n,1)).slice(0,7)};
+async function exclude(day,cats,msg){const l=all('event').filter(e=>cats.includes(e.category)&&(occurs(e,day)||(e.skip||[]).includes(day)));if(!l.length)return toast('Ta dan ni takih vnosov.');const on=l.every(e=>(e.skip||[]).includes(day));for(const e of l){const s=new Set(e.skip||[]);on?s.delete(day):s.add(day);await put({...e,skip:[...s]})}toast(on?'Obnovljeno.':msg)}
+Object.assign(A,{
+  del:id=>del(id), editEv:a=>{const[i,d]=a.split('|');eventForm(store.get(i),d)}, newEv:d=>eventForm(null,d),
+  newAt:h=>{eventForm(null,today());$('#f_start').value=pad(h)+':00';$('#f_end').value=+h===23?'23:59':pad(+h+1)+':00'},
+  day:d=>{sel=d;month=d.slice(0,7);render()}, month:n=>{month=shift(month,+n);render()}, smonth:n=>{smonth=shift(smonth,+n);render()},
+  filter:v=>{filter=v;render()}, ftab:v=>{ftab=v;render()}, 
+  wfh:d=>exclude(d,['commute'],'Delo od doma, brez prevoza.'), off:d=>exclude(d,['work','commute'],'Prost dan.'),
+  clearDay:async d=>{for(const e of evOn(d).filter(e=>e.source))await del(e.id);toast('Samodejni vnosi za ta dan so odstranjeni.')},
+  clearAll:()=>form('Izbrišem vse samodejne vnose?',[],async()=>{for(const e of all('event').filter(e=>e.source))await del(e.id)}),
+  planner:()=>form('Kaj naj razporedim?',[{k:'study',l:'Učenje za izpite',type:'check',v:true},{k:'walk',l:'Dnevni sprehod',type:'check',v:true},{k:'urgent',l:'Nujna opravila',type:'check',v:true},{k:'walkMin',l:'Trajanje sprehoda (min)',type:'number',v:90},{k:'days',l:'Sprehodi za koliko dni',type:'number',v:14},{k:'from',l:'Začni od',type:'date',v:today(),req:1}],o=>runPlanner({...o,walkMin:Math.max(15,o.walkMin||90),days:Math.min(60,o.days||14)})),
+  routine:()=>form('Služba in prevoz (pon–pet)',[{k:'a',l:'Od doma',type:'time',v:'07:20',req:1},{k:'b',l:'Začetek službe',type:'time',v:'08:00',req:1},{k:'c',l:'Konec službe',type:'time',v:'16:00',req:1},{k:'d',l:'Doma',type:'time',v:'16:40',req:1}],async o=>{for(const[title,category,start,end]of[['Prevoz v službo','commute',o.a,o.b],['Služba','work',o.b,o.c],['Prevoz iz službe','commute',o.c,o.d]])if(end>start)await put({t:'event',title,category,start,end,date:today(),rec:'weekdays'});toast('Vneseno v koledar.')}),
+  newTask:()=>taskForm(), editTask:id=>taskForm(store.get(id)),
+  newExam:()=>examForm(), editExam:id=>examForm(store.get(id)),
+  newAsg:()=>asgForm(), editAsg:id=>asgForm(store.get(id)),
+  editNote:id=>{const n=store.get(id);form('Zapisek',[{k:'title',l:'Naslov',v:n.title,req:1},{k:'cat',l:'Seznam',v:n.cat,options:[['urgent','Nujno'],['idea','Ideje']]},{k:'notes',l:'Opombe',type:'area',v:n.notes}],o=>put({...n,...o}),()=>del(id))},
+  skip:a=>{const[i,d]=a.split('|'),e=store.get(i),h={...e.hours};delete h[d];put({...e,hours:h,skip:[...(e.skip||[]),d]})},
+  unskip:a=>{const[i,d]=a.split('|'),e=store.get(i);put({...e,skip:(e.skip||[]).filter(x=>x!==d)})},
+  skipRange:id=>form('Preskoči obdobje',[{k:'a',l:'Od',type:'date',req:1},{k:'b',l:'Do',type:'date',req:1}],o=>{const e=store.get(id),s=new Set(e.skip||[]);for(let d=o.a,n=0;d<=o.b&&n<366;d=add(d,1),n++)s.add(d);put({...e,skip:[...s]})}),
+  newGoal:()=>goalForm(), editGoal:id=>goalForm(store.get(id)),
+  preset:i=>{const[name,unit,target,period]=PRE[i];put({t:'goal',name,unit,target,period})},
+  newSport:()=>form('Vpiši aktivnost',[{k:'sport',l:'Šport',v:'Tek',options:['Tek','Hoja','Kolesarjenje','Plavanje','Joga','Fitness','Pilates','Ples','Pohod','Tenis','Domači trening','Drugo'].map(x=>[x,x])},{k:'min',l:'Trajanje (min)',type:'number',v:30},{k:'steps',l:'Koraki',type:'number'},{k:'date',l:'Datum',type:'date',v:today(),req:1},{k:'notes',l:'Opombe'}],o=>o.min||o.steps?put({...o,min:o.min||0,t:'sport'}):toast('Vnesi minute ali korake.')),
+  newTarget:()=>form('Nov športni cilj',[{k:'name',l:'Ime (neobvezno)'},{k:'period',l:'Obdobje',v:'daily',options:Object.entries(PER)},{k:'metric',l:'Kaj merim',v:'steps',options:[['steps','Koraki'],['minutes','Minute'],['sessions','Število treningov']]},{k:'value',l:'Ciljna vrednost',type:'number',v:10000,req:1}],o=>o.value>0?put({...o,t:'target'}):toast('Cilj mora biti večji od 0.'))
+});
+const C={
+  task:(id,on)=>put({...store.get(id),done:on,doneAt:on?today():''}),
+  evdone:(id,on)=>{const e=store.get(id),s=new Set(e.doneOn||[]);on?s.add(today()):s.delete(today());put({...e,doneOn:[...s]})},
+  asg:(id,on)=>put({...store.get(id),done:on}), note:(id,on)=>put({...store.get(id),done:on}),
+  prog:(g,_,v)=>put({id:`prog-${g}-${today()}`,t:'prog',goal:g,date:today(),v:+v||0}),
+  pph:(_,__,v)=>put({...setting(),id:'settings',t:'set',pph:Math.max(1,+v||20)}),
+  hours:(a,_,v)=>{const[i,d]=a.split('|'),e=store.get(i),h={...e.hours};v===''?delete h[d]:h[d]=Math.max(0,Math.min(12,+v));put({...e,hours:h})}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.arg)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();A[e.target.dataset.a](e.target.dataset.arg)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.c)C[t.dataset.c](t.dataset.arg,t.checked,t.value)});
+document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f)return;e.preventDefault();const i=e.target.querySelector('input'),v=i.value.trim();if(!v)return;i.value='';
+  if(f==='quick')put({t:'task',title:v,prio:'normal'});
+  else put({t:'note',title:v,cat:f.split(':')[1]})});
+const go=()=>{const h=location.hash.slice(1);if(V[h]||!h){route=h||'danes';render();scrollTo(0,0)}};
+addEventListener('hashchange',go);
+setInterval(()=>{if(!$('#dlg').open&&!document.activeElement.matches('input,textarea,select'))render()},60000);
+route=V[location.hash.slice(1)]?location.hash.slice(1):'danes';
+boot();
+</script>
+</body></html>
