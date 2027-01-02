@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="sl"><head><meta charset="utf-8">
+<title>Moje naložbe</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#561324">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Moje naložbe"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f3ece7;--ink:#33191f;--mut:#7a6265;--line:#eee3dd;--soft:#f3e9e4;--bur:#6b1a2f;--or:#c98f86;--bar:#6b1a2f;--up:#2f6e4c;--dn:#b23a26;--card:#fffdfb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Mulish,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:lining-nums tabular-nums}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-height:1.15}
+h2{font-size:29px}button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.w{max-width:760px;margin:auto;padding-inline:18px}.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}[hidden]{display:none!important}
+.seg{display:inline-flex;background:#e9ddd6;border-radius:24px;padding:3px}.seg button{padding:0 18px;border-radius:22px;min-height:42px;font-weight:600}.seg [aria-pressed=true]{background:var(--bur);color:#fff}
+.btn{background:var(--bur);color:#fff;border-radius:26px;min-height:50px;padding:0 22px;font-weight:600}.ghost{background:var(--soft);border-radius:26px;min-height:50px;padding:0 20px;font-weight:600}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{position:relative;overflow:hidden;background:#561324;color:#fff6f1;padding-block:calc(20px + env(safe-area-inset-top,0px)) 26px;border-radius:0 0 34px 34px;--ink:#fff6f1;--mut:#ecd3cd;--up:#bfe6cb;--dn:#ffc4b3}
+header>svg{position:absolute;inset:0;width:100%;height:100%}header .w{position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.top h1{font-size:25px}
+header .seg{background:#ffffff24}header .seg button{padding:0 14px}header .seg [aria-pressed=true]{background:#fff6f1;color:#561324}
+#chips{display:flex;gap:8px;overflow-x:auto;margin:16px -18px 24px;padding:3px 18px;scrollbar-width:none}
+#chips button{flex:none;padding:0 18px;border-radius:22px;background:#ffffff1f;font-weight:600;font-size:15px}#chips [aria-pressed=true]{background:#fff6f1;color:#561324}
+#totl{color:var(--mut)}#tot{font:400 clamp(44px,13vw,66px)/1.1 Marcellus,Georgia,serif;margin:2px 0 18px}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kp div{background:#ffffff1c;border-radius:20px;padding:13px 16px}.kp div>span{display:block;font-size:14px;color:var(--mut)}.kp b{display:block;font:400 23px/1.3 Marcellus,Georgia,serif}.kp small{font:600 15px Mulish,sans-serif}
+#stat{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;margin-top:10px;color:var(--mut)}#stat button{font-weight:700;color:#fff6f1;flex:none}
+#hist svg{display:block;width:100%;height:96px;margin-top:10px;overflow:visible}#hist p{margin:8px 0 0;font-size:14px}
+body:not([data-tab=home]) :is(.kp,#stat,#hist){display:none}body:not([data-tab=home]) #tot{font-size:36px;margin-bottom:0}body:not([data-tab=home]) #chips{margin-bottom:16px}
+</style>
+<style>
+#lock{position:fixed;inset:0;z-index:50;background:#561324;color:#fff6f1;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:8px}#lock img{border-radius:26px}#lock h1{font-size:32px;margin-top:10px}#lock p{margin:0;max-width:320px;color:#ecd3cd}
+#lf{width:min(320px,84vw);text-align:start}#lf input[type=password],#lf input[type=text]{background:#fff6f1;color:#33191f;border:0}#lf .btn{width:100%;margin-top:18px;background:#fff6f1;color:#561324}
+#add,#newApp{display:none!important}#fab{grid-template-columns:repeat(4,1fr)!important}[data-h]{cursor:default}
+</style>
+<div id="lock"><img src="icons/icon-192.png" alt="" width="92" height="92"><h1>Moje naložbe</h1><p id="lm" role="status">Nalagam …</p><form id="lf" hidden><input type="text" name="username" value="nalozbe" autocomplete="username" hidden><label>Geslo<input id="geslo" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required></label><label class="ck"><input type="checkbox" id="pokazi"><span>Pokaži geslo</span></label><button class="btn">Odkleni</button></form></div>
+<header><svg viewBox="0 0 400 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d2c45"/><stop offset="1" stop-color="#561324"/></linearGradient><linearGradient id="g2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8495d"/><stop offset=".7" stop-color="#561324"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#430d1b"/><stop offset="1" stop-color="#7a2038"/></linearGradient></defs><path d="M0 0H400V190C310 250 250 90 130 170 70 210 30 200 0 180Z" fill="url(#g1)"/><path d="M400 60V330C330 360 280 250 190 270 250 210 330 190 400 60Z" fill="url(#g2)" opacity=".75"/><path d="M0 400C90 330 170 440 260 400 330 370 370 390 400 370V560H0Z" fill="url(#g3)"/></svg><div class="w">
+<div class="top"><h1>Moje naložbe</h1><div class="seg" role="group" aria-label="Valuta prikaza"><button id="cEUR">EUR</button><button id="cUSD">USD</button></div></div>
+<div id="chips" role="group" aria-label="Aplikacija"></div>
+<div id="totl">Skupna vrednost</div><div id="tot">…</div>
+<div class="kp"><div><span>Dnevna sprememba</span><b id="kd">–</b></div><div><span>Skupni dobiček</span><b id="kg">–</b></div></div>
+<div id="stat"><span id="stx" role="status">Nalagam podatke …</span><button id="ref">Osveži</button></div>
+<div id="hist"></div>
+</div></header>
+<style>
+section{padding-block:28px 6px}.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.hd .ghost{min-height:44px;background:#e9ddd6}
+#apps,#secs,#list,#yr{background:var(--card);border-radius:26px;padding:4px 18px;box-shadow:0 10px 30px #6b1a2f12}#yr p{margin:12px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;width:100%;text-align:start;padding:15px 0;border-bottom:1px solid var(--line)}
+#apps>:last-child,#list>:last-child,#secs>:last-child,#det>:last-child{border-bottom:0}
+.row b{font-weight:700}.row .r{text-align:end;white-space:nowrap}.row .s{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr{grid-column:1/-1;height:6px;border-radius:3px;background:var(--soft);margin-top:10px;overflow:hidden}.tr i{display:block;height:100%;background:var(--bar);border-radius:3px}
+.sub{padding:0 0 0 12px;border-bottom:1px solid var(--line)}.sub .row:last-child{border:0}
+.stk{grid-template-columns:46px minmax(0,1fr) auto}.stk .lg{grid-row:1/3;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#f5e6e2;color:var(--bur);align-self:center}
+#ring{display:block;width:min(250px,70%);margin:18px auto 10px}#ring text{text-anchor:middle;fill:var(--ink)}
+#tools{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}#tools input,#tools select{flex:1 1 140px;background:var(--card);border-color:transparent}
+input,select{width:100%;min-height:50px;font-size:16px;border:1px solid #e2d3cc;border-radius:16px;background:var(--card);padding:0 14px}
+.empty{padding:18px 0}.empty p{margin:0 0 14px}
+#note{font-size:14px;padding-top:14px}main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+#fab{position:fixed;z-index:4;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;display:grid;grid-template-columns:1fr 1fr 64px 1fr 1fr;align-items:center;background:#fffdfb;border-radius:36px;padding:6px 8px;box-shadow:0 12px 34px #4a10202e}
+#fab button{display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut);padding:6px 0;min-height:52px;border-radius:26px}#fab [aria-current=page]{color:var(--bur);background:#f5e6e2}
+#fab #add{width:54px;height:54px;border-radius:50%;background:var(--bur);color:#fff;place-items:center;margin:auto;padding:0}#add .ic{width:26px;height:26px}
+</style>
+<main class="w">
+<section id="sApps"><div class="hd"><h2>Aplikacije</h2><button class="ghost" id="newApp">Dodaj</button></div><div id="apps"></div></section>
+<section id="sSec"><div class="hd"><h2>Sektorji</h2></div><div id="secs"></div></section>
+<section id="sList"><div class="hd"><h2>Delnice</h2><span class="mut" id="cnt"></span></div>
+<div class="seg" role="group" aria-label="Prikaz spremembe"><button id="mD">Dnevno</button><button id="mG">Skupaj</button></div>
+<div id="tools"><input id="q" type="search" placeholder="Poišči delnico" aria-label="Poišči delnico"><select id="srt" aria-label="Razvrsti"><option value="v">Največja vrednost</option><option value="up">Največja rast</option><option value="dn">Največji padec</option><option value="a">Po abecedi</option></select></div>
+<div id="list"></div></section>
+<section id="sYear" hidden><div class="hd"><h2 id="yT"></h2></div><div id="yr"></div></section>
+<div class="mut" id="note"><p>Cene se med trgovanjem osvežijo približno vsakih 15 minut in so lahko zakasnjene, za Ljubljansko borzo pa veljajo zadnji zaključni tečaji. Zneski so preračunani po trenutnem tečaju, zato dobiček ne vključuje tečajnih razlik od nakupa, provizij in davkov.</p><p>Tukaj je samo ogled. Delnice dodajaš in spreminjaš v Claudu. <span id="cas"></span></p></div>
+</main>
+<nav id="fab" aria-label="Meni"><button data-t="home"></button><button data-t="sec"></button><button id="add" aria-label="Dodaj delnico"></button><button data-t="list"></button><button data-t="year"></button></nav>
+<style>
+dialog{border:0;padding:26px 20px calc(22px + env(safe-area-inset-bottom,0px));background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;margin:auto auto 0;border-radius:30px 22px 0 0}dialog::backdrop{background:#33101a99}
+@media(min-width:640px){dialog{margin:auto;border-radius:30px;padding:24px}}
+dialog h2{margin-bottom:4px}label{display:block;font-size:14px;font-weight:500;margin-top:14px}label input,label select{margin-top:5px;font-weight:400}
+.two{display:grid;align-items:end;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.act .btn{flex:1}.err{color:var(--dn);font-weight:500;margin:12px 0 0}
+#res{max-height:250px;overflow-y:auto}#pick{background:var(--soft);border-radius:12px;padding:12px 14px;margin:12px 0 0}
+details{margin-top:16px}summary{min-height:44px;display:flex;align-items:center;font-weight:500;cursor:pointer}summary::before{content:"+";width:22px;font-size:20px}details[open] summary::before{content:"–"}
+.ck{display:flex;gap:12px;align-items:center;font-size:16px}.ck input{width:24px;min-height:24px;margin:0;flex:none;accent-color:var(--bur)}
+#toast{position:fixed;left:16px;right:16px;bottom:102px;max-width:480px;margin:auto;background:var(--ink);color:#fff;border-radius:26px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;z-index:5}#toast button{font-weight:600;text-decoration:underline;padding:0 10px}
+</style>
+<dialog id="dH" aria-labelledby="hT"><h2 id="hT"></h2><form id="fH">
+<div id="find"><label>Ime ali oznaka<input id="fq" autocomplete="off" placeholder="npr. Apple, KRKG, VUAA"></label><div id="res"></div></div>
+<div id="pick" hidden></div>
+<label id="lApp">Aplikacija<select id="fapp"></select></label>
+<div class="two"><label>Količina<input id="fqty" inputmode="decimal" autocomplete="off" placeholder="0"></label><label>Povprečna nakupna cena<input id="favg" inputmode="decimal" autocomplete="off" placeholder="0,00"></label></div>
+<div class="two"><label>Valuta<select id="fcur"></select></label><label>Sektor<select id="fsec"></select></label></div>
+<label id="lNew" hidden>Ime novega sektorja<input id="fnew"></label>
+<div id="buy"><details><summary>Dodaj nov nakup k tej delnici</summary><div class="two"><label>Kupljena količina<input id="bq" inputmode="decimal"></label><label>Cena nakupa<input id="bp" inputmode="decimal"></label></div><p class="mut" id="bx">Povprečna cena se preračuna sama.</p></details></div>
+<details id="man"><summary>Ročni vnos imena in cene</summary><div class="two"><label>Oznaka<input id="fsym" autocomplete="off"></label><label>Ime<input id="fname" autocomplete="off"></label></div><label>Trenutna cena (samo, če je borza ne najde)<input id="fman" inputmode="decimal"></label></details>
+<p class="err" id="hE" hidden></p><div class="act"><button class="btn">Shrani</button><button type="button" class="ghost" id="hDel">Izbriši</button><button type="button" class="ghost" data-x>Zapri</button></div></form></dialog>
+<dialog id="dA" aria-labelledby="aT"><h2 id="aT"></h2><form id="fA"><label>Ime aplikacije<input id="an" placeholder="npr. Revolut, Trade Republic" autocomplete="off"></label>
+<label class="ck" id="aL" hidden><input type="checkbox" id="ai"><span>Delnice samodejno prenašaj iz Interactive Brokers</span></label>
+<p class="err" id="aE" hidden></p><div class="act"><button class="btn">Shrani</button><button type="button" class="ghost" id="aDel">Izbriši</button><button type="button" class="ghost" data-x>Zapri</button></div></form></dialog>
+<dialog id="dD"><div id="det"></div><div class="act"><button type="button" class="ghost" data-x>Zapri</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button>Razveljavi</button></div>
+<script>{/* Različica za GitHub: podatki so na napravi, cene v veji "cene" istega repozitorija. */
+const CENE='https://raw.githubusercontent.com/ju1re/Faks/cene/cene.json',KEY='mn-db',el=i=>document.getElementById(i),msg=t=>{el('lm').textContent=t},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const FXI={12087792:'USD',12087807:'GBP',12087817:'CHF',75015682:'PLN'};
+let docs=null,subs=[],ready;const open=new Promise(r=>ready=r);
+const put=()=>localStorage.setItem(KEY,JSON.stringify(docs)),fire=()=>subs.forEach(f=>f()),meta={fromCache:false,hasPendingWrites:false};
+const snap=p=>({id:p.split('/').pop(),exists:p in docs,data:()=>docs[p],metadata:meta});
+const write=f=>{const old={...docs};f();try{put()}catch(e){docs=old;throw e}fire()};
+const doc=p=>({id:p.split('/').pop(),path:p,get:async()=>snap(p),set:async d=>write(()=>{docs[p]=d}),update:async d=>write(()=>{docs[p]={...docs[p],...d}}),delete:async()=>write(()=>{delete docs[p]}),onSnapshot:n=>{const f=()=>n(snap(p));subs.push(f);setTimeout(f)}});
+const db={doc,collection:c=>({add:async d=>{const r=doc(c+'/'+crypto.randomUUID());await r.set(d);return r},onSnapshot:n=>{const f=()=>n({docs:Object.keys(docs).filter(k=>k.startsWith(c+'/')).sort().map(snap),metadata:meta});subs.push(f);setTimeout(f)}})};
+let cat=null,catT=0;async function katalog(){if(cat&&Date.now()-catT<55e3)return cat;const r=await fetch(CENE+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});if(!r.ok)throw{code:'upstream_error'};cat=await r.json();catT=Date.now();window.CENE_AT=cat.at;return cat}
+const tools={async get_price_snapshot({contract_id_exs:l}){const c=await katalog(),o={};for(const x of l){const k=x.split('@')[0],f=FXI[k];if(f){if(c.fx[f])o[x]={last:{price:c.fx[f]}}}else if(c.q[k])o[x]={last:{price:c.q[k].p},change:{change:c.q[k].c}}}return o},
+ async search_contracts({query}){const c=await katalog(),q=query.trim().toLowerCase(),s=([k,v])=>{const a=k.toLowerCase(),b=a.split('.')[0];return b===q||a===q?0:a.startsWith(q)?1:v.n.toLowerCase().startsWith(q)?2:3};return{results:Object.entries(c.q).filter(([k,v])=>(k+' '+v.n).toLowerCase().includes(q)).sort((a,b)=>s(a)-s(b)).slice(0,12).map(([k,v])=>({underlying_contract_id:k,symbol:k.split('.')[0],description:v.n,exchange:k.includes('.')?'.'+k.split('.')[1]:'ZDA',country_code:v.k,cur:v.k,sections:[{security_type:'STK'}]}))}},
+ async get_account_positions(){return{positions:[]}}};
+window.claude={use:async k=>{await open;return k==='db'?db:k==='mcp'?{callTool:async(s,t,i)=>({payload:await tools[t](i)})}:null}};
+const kv=(m,f)=>new Promise((s,j)=>{const r=indexedDB.open('mn-kljuc',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>j(r.error);r.onsuccess=()=>{const t=r.result.transaction('kv',m),q=f(t.objectStore('kv'));t.oncomplete=()=>{r.result.close();s(q.result)};t.onerror=()=>j(t.error)}});
+/* prevzame zadnje stanje iz Clauda; ohrani novejše cene in dneve grafa, ki so samo na tej napravi */
+async function sveze(k){try{const r=await fetch('podatki.json',{cache:'no-cache'});if(!r.ok)return false;const P=await r.json(),a=await crypto.subtle.decrypt({name:'RSA-OAEP'},k,un(P.k)),key=await crypto.subtle.importKey('raw',a,'AES-GCM',false,['decrypt']);
+ const N=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(P.iv)},key,un(P.data))));const n=N.docs,o=docs||{};for(const d in o)if(d.startsWith('history/')&&!(d in n))n[d]=o[d];
+ const A=o['state/live'],B=n['state/live'];if(A&&A.at>B.at)n['state/live']={...A,prices:{...B.prices,...A.prices}};docs=n;localStorage.setItem('mn-at',N.at);put();cas();fire();return true}catch(e){return false}}
+const cas=()=>{const t=+localStorage.getItem('mn-at');if(t)el('cas').textContent='Delnice prenesene iz Clauda '+new Date(t).toLocaleString('sl-SI',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'.'};
+function start(){cas();el('lock').remove();ready();navigator.storage?.persist?.().catch(()=>{})}
+const ask=t=>{msg(t);el('lf').hidden=false};el('pokazi').onchange=e=>{el('geslo').type=e.target.checked?'text':'password'};
+el('lf').onsubmit=async e=>{e.preventDefault();const b=el('lf').querySelector('button');b.disabled=true;msg('Odklepam …');
+ try{let L;try{const r=await fetch('kljuc.json',{cache:'no-cache'});if(!r.ok)throw 0;L=await r.json()}catch{return ask('Za prvo odklepanje potrebuješ internet. Poskusi znova.')}
+  const p=el('geslo').value.normalize('NFC').trim().toLowerCase().replace(/[\s_-]+/g,'-'),base=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(L.salt),iterations:L.iter},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  let raw;try{raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(L.iv)},key,un(L.key))}catch{return ask('Geslo ni pravilno. Poskusi znova.')}
+  const k=await crypto.subtle.importKey('pkcs8',raw,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);await kv('readwrite',o=>o.put(k,'k'));
+  if(!await sveze(k))return ask('Podatkov ni bilo mogoče naložiti. Preveri povezavo in poskusi znova.');start()}
+ catch(x){ask('Odklepanje ni uspelo. Odpri povezavo v Safariju ali Chromu, ne v zasebnem oknu.')}finally{b.disabled=false}};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+try{docs=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}
+let T=0;const osvezi=()=>{if(Date.now()-T<3e5)return;T=Date.now();kv('readonly',o=>o.get('k')).then(k=>k?sveze(k):0).catch(()=>{})};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&docs)osvezi()});
+if(docs){start();osvezi()}else ask('Vpiši geslo. Na tej napravi ga potrebuješ samo enkrat.')}
+</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const IB='Interactive Brokers (IBKR)',FX={USD:12087792,GBP:12087807,CHF:12087817,PLN:75015682},CUR=['EUR','USD','GBP','GBX','CHF','PLN'];
+const SEC=['Tehnologija','Polprevodniki','Finance','Zdravstvo','Komunikacije','Potrošne dobrine','Industrija','Energija','Komunalne storitve','Materiali','Nepremičnine','ETF skladi','Kripto','Nerazporejeno'];
+const KNOWN={AAPL:0,MSFT:0,ORCL:0,ADBE:0,CRM:0,PLTR:0,SAP:0,NOW:0,NVDA:1,AMD:1,AVGO:1,MRVL:1,MU:1,ASML:1,TSM:1,INTC:1,QCOM:1,V:2,MA:2,JPM:2,BAC:2,NLBR:2,NLB:2,ZVTG:2,POSR:2,PYPL:2,'BRK B':2,KRKG:3,KRK:3,LLY:3,NVO:3,UNH:3,JNJ:3,PFE:3,GOOGL:4,GOOG:4,META:4,NFLX:4,DIS:4,TLSG:4,SPOT:4,AMZN:5,TSLA:5,COST:5,WMT:5,KO:5,PEP:5,MCD:5,NKE:5,CICG:6,LKPG:6,CAT:6,BA:6,PETG:7,XOM:7,CVX:7,SHEL:7,VUAA:11,VWCE:11,SPY:11,VOO:11,QQQ:11,CSPX:11,IWDA:11,EQQQ:11,SXR8:11};
+const P={plus:'M12 5v14M5 12h14',home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',pie:'M12 3a9 9 0 1 0 9 9h-9zM16 3.5A9 9 0 0 1 20.5 8H16z',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',chart:'M4 19l5-6 4 3 7-9M15 7h5v5',card:'M3 6h18v12H3zM3 10h18M7 15h3',safe:'M4 5h16v13H4zM7 18v2M17 18v2M12 8.5a3 3 0 1 0 .01 0M12 8.5v1.5',wallet:'M4 7h15v12H4zM4 7l11-3v3M15 12h4v3h-4z',
+phone:'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',laptop:'M5 6h14v10H5zM2.5 19h19',box:'M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10M8 5l8 4',search:'M11 4a7 7 0 1 0 .01 0M16 16l4.5 4.5',play:'M3 5h18v14H3zM10 9l5 3-5 3z',pill:'M8.5 19.5a4.2 4.2 0 0 1-6-6l9-9a4.2 4.2 0 0 1 6 6zM7 9l6 6',coins:'M9 5a5.5 5.5 0 1 0 .01 0M15.5 8.5a5.5 5.5 0 1 1-5 9.5',ram:'M3 7h18v9H3zM7 10v3M11 10v3M15 10v3M6 16v3M10 16v3M14 16v3M18 16v3',cpu:'M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4',nodes:'M12 4a2 2 0 1 0 .01 0M5 16a2 2 0 1 0 .01 0M19 16a2 2 0 1 0 .01 0M11 8l-5 8M13 8l5 8M7 18h10',lens:'M12 4c5 3 5 13 0 16-5-3-5-13 0-16zM2 12h5M17 9l5-3M17 12h5M17 15l5 3',bank:'M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18',globe:'M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',chat:'M4 5h16v11H11l-5 4v-4H4z',bag:'M5 8h14l1 12H4zM9 8V7a3 3 0 0 1 6 0v1',factory:'M3 20V10l6 4v-4l6 4V5h5v15z',bolt:'M13 3L5 14h6l-1 7 8-11h-6z',drop:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',layers:'M12 4l9 5-9 5-9-5zM3 14l9 5 9-5',coin:'M12 3a9 9 0 1 0 .01 0M12 8l4 4-4 4-4-4z',star:'M12 4c1 5 3 7 8 8-5 1-7 3-8 8-1-5-3-7-8-8 5-1 7-3 8-8z'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]||P.star}"/></svg>`;
+const SI=['laptop','cpu','bank','pill','chat','bag','factory','bolt','drop','layers','home','globe','coin','star'],TI={AAPL:'phone',AMZN:'box',GOOGL:'search',GOOG:'search',NFLX:'play',MA:'coins',V:'card',MU:'ram',MRVL:'nodes',ASML:'lens'},AI=['chart','card','safe','wallet'],RC=['#6b1a2f','#a04a5c','#c98f86','#dfb9a8','#8a6f63','#b8a093','#d8c8bc','#4a2a30'];
+const secI=n=>ic(SI[SEC.indexOf(n)]),stkI=h=>TI[h.sym]?ic(TI[h.sym]):secI(h.sector);
+for(const[t,i,n]of[['home','home','Pregled'],['sec','pie','Sektorji'],['list','list','Delnice'],['year','cal','Leto']])document.querySelector(`[data-t=${t}]`).innerHTML=ic(i)+n;
+document.getElementById('add').innerHTML=ic('plus');
+const EU=['SI','DE','NL','FR','IT','ES','AT','BE','FI','IE','PT'];
+let db,mcp,A=[],H=[],L={prices:{},fx:{}},D=[],Y=[],got={},S={cur:'EUR',app:'',m:'d',sort:'v',open:'',tab:'home'},edit=null,pick=null,busy=0,lastSave=0,err='',aEdit=null,pend=null;
+try{Object.assign(S,JSON.parse(localStorage.getItem('mn')||'{}'))}catch{}
+const keep=()=>{try{localStorage.setItem('mn',JSON.stringify(S))}catch{}};
+const nf=(n,d=2,x)=>new Intl.NumberFormat('sl-SI',{minimumFractionDigits:d,maximumFractionDigits:x??d,useGrouping:'always'}).format(n);
+const sg=(n,t)=>(n>0?'+':n<0?'−':'')+t(Math.abs(n)),cls=n=>n>=.005?'up':n<=-.005?'dn':'';
+const mon=n=>nf(n)+(S.cur==='EUR'?' €':' $'),pct=(a,b)=>b>0?sg(a/b*100,x=>nf(x)+' %'):'–';
+const num=v=>{let s=String(v).replace(/[\s€$]/g,'');if(s.includes(',')&&s.includes('.'))s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else s=s.replace(',','.');return s===''?NaN:+s};
+const toE=c=>c==='EUR'?1:c==='GBX'?(L.fx?.GBP?1/L.fx.GBP/100:NaN):L.fx?.[c]?1/L.fx[c]:NaN,rate=c=>toE(c)*(S.cur==='USD'?L.fx?.USD||NaN:1);
+const calc=h=>{const p=h.conid?L.prices?.[h.conid]:null,px=p?.p??h.man,r=rate(h.cur),no=px==null||!isFinite(r),u=no?h.avg:px,k=isFinite(r)?r:0;return{h,px,no,v:h.qty*u*k,c:h.qty*h.avg*k,d:no?0:h.qty*(p?.c||0)*k}};
+const sum=a=>a.reduce((t,x)=>({v:t.v+x.v,c:t.c+x.c,d:t.d+x.d}),{v:0,c:0,d:0});
+const chg=(t,m=S.m)=>m==='d'?[t.d,t.v-t.d]:[t.v-t.c,t.c],two=(t,m)=>{const[a,b]=chg(t,m);return`<span class="${cls(a)}">${sg(a,mon)} (${pct(a,b)})</span>`};
+const name=i=>A.find(a=>a.id===i)?.name||'Brez aplikacije';
+const grp=a=>{const g={};for(const x of a)(g[x.h.conid||x.h.sym]??=[]).push(x);return Object.values(g).map(l=>({l,h:l[0].h,no:l.some(x=>x.no),px:l[0].px,...sum(l)}))};
+const stk=(g,tot)=>`<button class="row stk" data-g="${esc(g.h.conid||g.h.sym)}"><span class="lg">${stkI(g.h)}</span><span class="s" style="font-size:16px"><b>${esc(g.h.sym)}</b> <span class="mut" style="font-size:14px">${tot?nf(g.v/tot*100,1)+' %':''}</span></span><b class="r">${mon(g.v)}</b><span class="s mut">${esc(g.h.name)}</span><span class="r s">${g.no?'<span class="mut">cena manjka</span>':two(g)}</span></button>`;
+function render(){
+ document.body.dataset.tab=S.tab;for(const b of document.querySelectorAll('[data-t]'))b.dataset.t===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ $('sApps').hidden=S.tab!=='home'||!!S.app;$('sSec').hidden=S.tab!=='sec';$('sList').hidden=!(S.tab==='list'||S.tab==='home'&&S.app);$('sYear').hidden=S.tab!=='year';$('note').hidden=S.tab!=='home';
+ if(S.app&&got.a&&!A.some(a=>a.id===S.app))S.app='';
+ const all=H.map(calc),cur=S.app?all.filter(x=>x.h.app===S.app):all,t=sum(cur),ready=got.a&&got.h&&got.l;
+ for(const[i,on]of[['cEUR',S.cur==='EUR'],['cUSD',S.cur==='USD'],['mD',S.m==='d'],['mG',S.m!=='d']])$(i).setAttribute('aria-pressed',on);
+ $('chips').innerHTML=[{id:'',name:'Vse skupaj'},...A].map(a=>`<button data-a="${esc(a.id)}" aria-pressed="${a.id===S.app}">${esc(a.name)}</button>`).join('');
+ $('totl').textContent=S.app?name(S.app):'Skupna vrednost';$('tot').textContent=ready?mon(t.v):'…';
+ for(const[i,m]of[['kd','d'],['kg','g']]){const[a,b]=chg(t,m);$(i).innerHTML=ready?`<span class="${cls(a)}">${sg(a,mon)}<br><small>${pct(a,b)}</small></span>`:'–'}
+ if(!ready)return;
+ $('apps').innerHTML=A.length?A.map((a,i)=>{const x=sum(all.filter(y=>y.h.app===a.id)),T=sum(all).v,p=T?x.v/T*100:0;return`<button class="row stk" data-e="${esc(a.id)}"><span class="lg">${ic(AI[i%4])}</span><b>${esc(a.name)}</b><b class="r">${mon(x.v)}</b><span class="s mut">${nf(p,1)} % celote</span><span class="r s">${two(x)}</span><span class="tr"><i style="width:${p}%"></i></span></button>`}).join(''):'<div class="empty"><p>Aplikacije dodaš v Claudu.</p></div>';
+ const g={};for(const x of cur)(g[x.h.sector||'Nerazporejeno']??=[]).push(x);
+ const sl=Object.entries(g).map(([n,l])=>({n,l,...sum(l)})).sort((a,b)=>b.v-a.v);
+ $('secs').innerHTML=(t.v?ring(sl,t.v):'')+sl.map((s,i)=>{const p=t.v?s.v/t.v*100:0,o=S.open===s.n;return`<button class="row stk" data-s="${esc(s.n)}" aria-expanded="${o}"><span class="lg">${secI(s.n)}</span><b>${esc(s.n)}</b><b class="r">${mon(s.v)}</b><span class="s mut">${nf(p,1)} %, ${[...new Set(s.l.map(x=>x.h.sym))].map(esc).join(', ')}</span><span class="r s">${two(s)}</span><span class="tr"><i style="width:${p}%;background:${RC[i%8]}"></i></span></button>${o?`<div class="sub">${grp(s.l).sort((a,b)=>b.v-a.v).map(x=>stk(x,t.v)).join('')}</div>`:''}`}).join('')||'<p class="mut">Sektorji se pokažejo, ko dodaš delnice.</p>';
+ const q=$('q').value.trim().toLowerCase(),r=x=>{const[a,b]=chg(x);return b>0?a/b:0};let G=grp(cur);$('cnt').textContent=G.length||'';
+ G=G.filter(x=>(x.h.sym+' '+x.h.name).toLowerCase().includes(q)).sort({v:(a,b)=>b.v-a.v,up:(a,b)=>r(b)-r(a),dn:(a,b)=>r(a)-r(b),a:(a,b)=>a.h.sym.localeCompare(b.h.sym)}[S.sort]);
+ $('tools').hidden=!cur.length;$('list').innerHTML=G.map(x=>stk(x,t.v)).join('')||(q?'<p class="mut">Ni zadetkov.</p>':'<div class="empty"><p>Tukaj še ni delnic.</p></div>');
+ year();hist()}
+function ring(l,T){let a=0;const C=2*Math.PI*84;return`<svg id="ring" viewBox="0 0 220 220" role="img" aria-label="Deleži sektorjev">${l.map((s,i)=>{const f=s.v/T*C,o=a;a+=f;return`<circle cx="110" cy="110" r="84" fill="none" stroke="${RC[i%8]}" stroke-width="20" stroke-dasharray="${Math.max(0,f-(l.length>1?3:0))} ${C}" stroke-dashoffset="${-o}" transform="rotate(-90 110 110)"/>`}).join('')}<text x="110" y="112" font-size="36" font-family="Marcellus,Georgia,serif">${nf(l[0].v/T*100,0)} %</text><text x="110" y="134" font-size="13">${esc(l[0].n)}</text></svg>`}
+function year(){const y=Y.at(-1),e=n=>nf(n,0)+' €',R=y?y.rows.filter(x=>!S.app||x.app===S.app):[];if(!R.length){$('yT').textContent='Leto';$('yr').innerHTML='<p class="mut">Letnega pregleda za ta izbor še ni.</p>';return}$('yT').textContent='Leto '+y.year;
+ const row=(n,x,b)=>`<div class="row"><b>${esc(n)}</b><b class="r ${cls(x.gain)}">${sg(x.gain,e)}</b><span class="s mut" style="white-space:normal">Začetek ${e(x.start)}, vplačila ${e(x.dep)}, konec ${e(x.end)}</span><span class="r s">${sg(x.ret,v=>nf(v,1)+' %')}</span>${x.idx!=null?`<span class="s mut" style="grid-column:1/-1">Isti denar v S&amp;P 500: ${sg(x.idx,e)}</span>`:''}</div>`;
+ const open=$('yr').querySelector('details')?.open,mx=Math.max(...(y.items||[]).map(i=>Math.abs(i.v)));
+ $('yr').innerHTML=R.map(x=>row(x.app?name(x.app):'Skupaj',x)).join('')+(S.app?'':row('Skupaj',y.total)+`<details${open?' open':''}><summary>Dobiček po naložbah</summary>${y.items.map(i=>`<div class="row"><span>${esc(i.n)}</span><b class="r ${cls(i.v)}">${sg(i.v,e)}</b><span class="tr"><i style="width:${Math.abs(i.v)/mx*100}%;background:var(--${i.v<0?'dn':'up'})"></i></span></div>`).join('')}</details>`)+(y.notes||[]).filter(n=>!S.app||n.app===S.app).map(n=>`<p class="mut" style="font-size:14px">${esc(n.t)}</p>`).join('')}
+function hist(){const f=S.cur==='USD'?L.fx?.USD||1:1,p=D.map(x=>({d:x.id,v:(S.app?x.per?.[S.app]:x.v)*f})).filter(x=>isFinite(x.v)),e=$('hist');
+ if(p.length<2){e.innerHTML='<p>Graf vrednosti se riše od danes naprej, po ena točka za vsak dan, ko odpreš aplikacijo.</p>';return}
+ const w=e.clientWidth;if(w<60)return;const h=96,lo=Math.min(...p.map(x=>x.v)),hi=Math.max(...p.map(x=>x.v)),t0=Date.parse(p[0].d),t1=Date.parse(p.at(-1).d),X=x=>(Date.parse(x.d)-t0)/(t1-t0)*(w-10)+5,Y=x=>hi>lo?70-(x.v-lo)/(hi-lo)*60:40,z=p.at(-1),dt=x=>{const[,m,d]=x.d.split('-');return+d+'. '+ +m+'.'};
+ e.innerHTML=`<svg role="img" aria-label="Vrednost od ${dt(p[0])} do ${dt(z)}"><polyline points="${p.map(x=>X(x)+','+Y(x)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(z)}" cy="${Y(z)}" r="6" fill="var(--or)"/><text x="0" y="94" font-size="13" fill="var(--ink)">${dt(p[0])}</text><text x="${w}" y="94" text-anchor="end" font-size="13" fill="var(--ink)">${dt(z)}</text></svg>`}
+new ResizeObserver(()=>got.d&&hist()).observe($('hist'));
+function status(){$('stx').textContent=err||(busy?'Osvežujem cene …':L.at?'Cene posodobljene '+new Date(L.at).toLocaleString('sl-SI',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'Cene še niso naložene')}
+const why=e=>({needs_reauth:'Povezava z Interactive Brokers je potekla. Znova jo poveži v nastavitvah Claude.',server_not_connected:'Interactive Brokers ni povezan v Claude.',consent_required:'Dovoli dostop do Interactive Brokers, da se cene osvežijo.',approval_required:'Dovoli dostop do Interactive Brokers, da se cene osvežijo.',blocked_by_policy:'Dostop do Interactive Brokers je v nastavitvah izklopljen.',rate_limited:'Preveč osvežitev, poskusi čez minuto.'})[e?.code]||'Cen trenutno ni mogoče osvežiti. Prikazane so zadnje znane.';
+async function call(tool,input){const r=await mcp.callTool(IB,tool,input,{cache:false});let p=r.payload??r.structuredContent??r.content?.find(c=>c.type==='text')?.text;return typeof p==='string'?JSON.parse(p):p}
+async function quotes(list){const out={};for(let i=0;i<list.length;i+=30){const r=await call('get_price_snapshot',{contract_id_exs:list.slice(i,i+30),market_data_names:['last','change','plprice']});for(const[k,v]of Object.entries(r||{})){const p=v?.last?.price??v?.plprice?.price;if(p>0)out[k.split('@')[0]]={p,c:v.change?.change??0}}}return out}
+async function sync(){const a=A.find(x=>x.ibkr);if(!a)return;const P=(await call('get_account_positions',{}))?.positions;if(!Array.isArray(P)||!P.length)return;
+ const ids=new Set;for(const p of P){if(!p.position||!['STK','FUND','ETF',undefined].includes(p.asset_class))continue;const id='ib'+p.contract_id;ids.add(id);const o=H.find(h=>h.id===id),[sym,ex]=p.contract_description.split(' @');
+  if(!o)await db.doc('holdings/'+id).set({app:a.id,sym,name:sym,conid:p.contract_id,ex:ex||'SMART',qty:p.position,avg:p.average_price,cur:p.currency,sector:SEC[KNOWN[sym]??13]});
+  else if(Math.abs(o.qty-p.position)>1e-6||Math.abs(o.avg-p.average_price)>1e-4||o.app!==a.id)await db.doc('holdings/'+id).update({qty:p.position,avg:p.average_price,app:a.id})}
+ for(const h of H)if(h.app===a.id&&h.id.startsWith('ib')&&!ids.has(h.id))await db.doc('holdings/'+h.id).delete()}
+async function refresh(){if(busy||!mcp||!got.a||!got.h||!got.l)return;busy=1;status();
+ try{await sync().catch(e=>{if(e?.code)throw e;console.warn(e)});
+  const q=await quotes([...new Set([...Object.values(FX).map(c=>c+'@IDEALPRO'),...H.filter(h=>h.conid).map(h=>h.conid+'@'+(h.ex||'SMART'))])]),fx={...L.fx};
+  for(const[c,i]of Object.entries(FX)){if(q[i])fx[c]=q[i].p;delete q[i]}
+  L={prices:{...L.prices,...q},fx,at:window.CENE_AT||Date.now()};err='';if(Date.now()-lastSave>3e5)await save()}
+ catch(e){err=why(e)}finally{busy=0;status();render()}}
+async function save(){if(!db||!got.d||!H.length)return;lastSave=Date.now();const use=new Set(H.map(h=>String(h.conid)));
+ const prices=Object.fromEntries(Object.entries(L.prices).filter(([k])=>use.has(k)));
+ try{await db.doc('state/live').set({prices,fx:L.fx,at:L.at||Date.now()});
+ const c=S.cur;S.cur='EUR';const x=H.map(calc);S.cur=c;if(x.some(y=>y.no))return;const t=sum(x),per={};for(const y of x)per[y.h.app]=(per[y.h.app]||0)+y.v;const n=new Date,id=[n.getFullYear(),n.getMonth()+1,n.getDate()].map(z=>String(z).padStart(2,'0')).join('-');
+ const o=D.find(y=>y.id===id);if(!o||Math.abs(o.v-t.v)>.01||Math.abs(o.c-t.c)>.01)await db.doc('history/'+id).set({v:t.v,c:t.c,per})}catch(e){console.warn(e)}}
+let tt;function toast(m,undo){clearTimeout(tt);$('toast').hidden=false;$('toast').firstChild.textContent=m;const b=$('toast').lastChild;b.hidden=!undo;b.onclick=()=>{$('toast').hidden=true;undo()};tt=setTimeout(()=>$('toast').hidden=true,7000)}
+const fail=(i,m)=>{$(i).textContent=m;$(i).hidden=!m},bad='Shranjevanje ni uspelo. Preveri povezavo in poskusi znova.';
+const opts=(a,v)=>a.map(x=>{const[i,n]=Array.isArray(x)?x:[x,x];return`<option value="${esc(i)}"${i===v?' selected':''}>${esc(n)}</option>`}).join('');
+const linked=h=>h&&h.id.startsWith('ib')&&A.find(a=>a.id===h.app)?.ibkr;
+function openH(h){return;if(!A.length){openA();return}edit=h||null;pick=h?{conid:h.conid,ex:h.ex}:null;const lk=linked(h);fail('hE','');$('fH').reset();$('res').innerHTML='';
+ $('hT').textContent=h?h.name:'Dodaj delnico';$('find').hidden=!!h||!mcp;$('man').open=!h&&!mcp;$('man').hidden=!!lk;$('buy').hidden=!h||!!lk;
+ $('pick').hidden=!lk;$('pick').textContent=lk?'Količina in nakupna cena se prenašata iz Interactive Brokers. Tukaj lahko spremeniš sektor.':'';
+ const free=A.filter(a=>!a.ibkr||a.id===h?.app);$('fapp').innerHTML=opts(free.map(a=>[a.id,a.name]),h?.app||(free.some(a=>a.id===S.app)?S.app:free[0]?.id));
+ if(!free.length)fail('hE','Delnice iz Interactive Brokers se prenašajo same. Za ročni vnos najprej dodaj drugo aplikacijo.');
+ $('fcur').innerHTML=opts(CUR.map(c=>[c,c==='GBX'?'GBX (peni)':c]),h?.cur||'EUR');$('fsec').innerHTML=opts([...new Set([...SEC,...H.map(x=>x.sector).filter(Boolean)]),['+','Nov sektor …']],h?.sector||'Nerazporejeno');$('lNew').hidden=true;
+ if(h){$('fqty').value=nf(h.qty,0,6).replace(/\./g,'');$('favg').value=nf(h.avg,2,4).replace(/\./g,'');$('fsym').value=h.sym;$('fname').value=h.name;$('fman').value=h.man!=null?nf(h.man,2,4).replace(/\./g,''):''}
+ for(const i of['fqty','favg','fcur','fapp'])$(i).disabled=!!lk;$('hDel').hidden=!h||!!lk;$('dH').showModal()}
+let st,sn=0;$('fq').oninput=()=>{clearTimeout(st);const q=$('fq').value.trim(),n=++sn;if(q.length<2){$('res').innerHTML='';return}st=setTimeout(async()=>{$('res').innerHTML='<p class="mut">Iščem …</p>';try{const r=await call('search_contracts',{query:q});if(n!==sn)return;
+ const l=(r?.results||[]).filter(x=>x.underlying_contract_id&&x.sections?.some(s=>s.security_type==='STK')).slice(0,12);$('res').innerHTML=l.map((x,i)=>`<button type="button" class="row" data-i="${i}"><b>${esc(x.symbol)}</b><span class="r mut s">${esc(x.exchange)}, ${esc(x.country_code)}</span><span class="s mut">${esc(x.description)}</span></button>`).join('')||'<p class="mut">Ni zadetkov. Poskusi z oznako ali uporabi ročni vnos.</p>';
+ $('res').onclick=e=>{const b=e.target.closest('[data-i]');if(b)choose(l[b.dataset.i])}}catch(e){if(n===sn)$('res').innerHTML=`<p class="mut">${esc(why(e))}</p>`}},450)};
+async function choose(x){const us=x.country_code==='US',me=pick={conid:x.underlying_contract_id,ex:us||x.exchange==='LSEETF'?'SMART':x.exchange};$('res').innerHTML='';$('fsym').value=x.symbol;$('fname').value=x.description;
+ $('fcur').value=x.cur?x.cur:us||x.exchange==='LSEETF'?'USD':x.country_code==='GB'?'GBX':x.country_code==='CH'?'CHF':x.country_code==='PL'?'PLN':'EUR';$('fsec').value=SEC[KNOWN[x.symbol]??(/ETF|UCITS|VANG|ISHARES|S&P/i.test(x.description)?11:13)];
+ const P=$('pick');P.hidden=false;const base=x.symbol+', '+x.description;P.textContent=base+'. Nalagam ceno …';try{const q=(await quotes([me.conid+'@'+me.ex]))[me.conid];if(pick!==me)return;if(q)L.prices={...L.prices,[me.conid]:q};P.textContent=q?`${base}. Trenutna cena ${nf(q.p)}. Preveri, ali je valuta spodaj prava.`:base+'. Cene ni, zato jo vpiši pri ročnem vnosu.'}catch(e){P.textContent=base+'. '+why(e)}
+ $('fq').value='';if(![...CUR].includes(x.cur))P.textContent+=' Valute te borze aplikacija morda ne podpira.'}
+$('fsec').onchange=()=>$('lNew').hidden=$('fsec').value!=='+';
+$('buy').oninput=()=>{const r=mix();$('bx').textContent=r?`Po nakupu: količina ${nf(r.qty,0,6)}, povprečna cena ${nf(r.avg)} ${edit.cur}.`:'Povprečna cena se preračuna sama.'};
+const mix=()=>{const a=num($('bq').value),b=num($('bp').value),q=num($('fqty').value),p=num($('favg').value);return a>0&&b>=0&&q>=0&&p>=0?{qty:q+a,avg:(q*p+a*b)/(q+a)}:null};
+$('fH').onsubmit=async e=>{e.preventDefault();const lk=linked(edit),sector=$('fsec').value==='+'?$('fnew').value.trim():$('fsec').value;if(!sector)return fail('hE','Vpiši ime novega sektorja.');
+ try{if(lk)await db.doc('holdings/'+edit.id).update({sector});else{const m=edit&&mix(),sym=$('fsym').value.trim().toUpperCase(),qty=m?m.qty:num($('fqty').value),avg=m?m.avg:num($('favg').value),man=num($('fman').value);
+  if(!sym)return fail('hE','Najprej izberi delnico iz iskanja ali vpiši oznako ročno.');if(!(qty>0))return fail('hE','Vpiši količino, večjo od 0.');if(!(avg>=0))return fail('hE','Vpiši povprečno nakupno ceno.');if(!$('fapp').value)return fail('hE','Izberi aplikacijo.');if(!pick?.conid&&!(man>0))return fail('hE','Izberi delnico iz iskanja ali vpiši trenutno ceno.');
+  if(($('bq').value||$('bp').value)&&edit&&!m)return fail('hE','Pri novem nakupu vpiši količino in ceno.');
+  const d={app:$('fapp').value,sym,name:$('fname').value.trim()||sym,conid:pick?.conid||null,ex:pick?.ex||null,qty,avg,cur:$('fcur').value,sector,man:man>0?man:null};
+  if(edit)await db.doc('holdings/'+edit.id).set(d);else await db.collection('holdings').add(d)}
+ $('dH').close();toast('Shranjeno');lastSave=0;setTimeout(refresh,400)}catch(x){fail('hE',bad)}};
+$('hDel').onclick=async()=>{const{id,...d}=edit;try{await db.doc('holdings/'+id).delete();$('dH').close();toast(d.sym+' izbrisana',()=>db.doc('holdings/'+id).set(d));lastSave=0}catch{fail('hE',bad)}};
+let sure=0;function openA(a){aEdit=a||null;sure=0;fail('aE','');$('aT').textContent=a?'Uredi aplikacijo':'Nova aplikacija';$('an').value=a?.name||'';$('ai').checked=!!a?.ibkr;$('aL').hidden=true;$('aDel').hidden=!a;$('aDel').textContent='Izbriši';$('dA').showModal()}
+$('fA').onsubmit=async e=>{e.preventDefault();const n=$('an').value.trim();if(!n)return fail('aE','Vpiši ime aplikacije.');const d={name:n,ibkr:$('ai').checked&&!$('aL').hidden,n:aEdit?.n??Date.now()};try{if(aEdit)await db.doc('apps/'+aEdit.id).set(d);else await db.collection('apps').add(d);$('dA').close();toast('Shranjeno');if(d.ibkr)setTimeout(refresh,400)}catch{fail('aE',bad)}};
+$('aDel').onclick=async()=>{const l=H.filter(h=>h.app===aEdit.id);if(l.length&&!sure){sure=1;$('aDel').textContent='Da, izbriši vse';return fail('aE','Z aplikacijo se izbrišejo tudi njene delnice ('+l.length+').')}try{const{id,...d}=aEdit;await db.doc('apps/'+id).delete();for(const h of l)await db.doc('holdings/'+h.id).delete();$('dA').close();toast(d.name+' izbrisana',async()=>{await db.doc('apps/'+id).set(d);for(const{id:i,...x}of l)await db.doc('holdings/'+i).set(x)})}catch{fail('aE',bad)}};
+function detail(k){const g=grp(H.map(calc)).find(x=>String(x.h.conid||x.h.sym)===k);if(!g)return;const q=g.l.reduce((a,x)=>a+x.h.qty,0),av=g.l.reduce((a,x)=>a+x.h.qty*x.h.avg,0)/q,R=(a,b)=>`<div class="row"><span class="mut">${a}</span><b class="r">${b}</b></div>`;
+ $('det').innerHTML=`<h2>${esc(g.h.name)}</h2><p class="mut" style="margin:0 0 8px">${esc(g.h.sym)}, ${esc(g.h.sector)}</p>${R('Vrednost',mon(g.v))+R('Trenutna cena',g.px==null?'manjka':nf(g.px)+' '+esc(g.h.cur))+R('Količina',nf(q,0,4))+R('Povprečna nakupna cena',nf(av)+' '+esc(g.h.cur))+R('Dnevna sprememba',two(g,'d'))+R('Skupni dobiček',two(g,'g'))}<h3 style="margin:22px 0 4px;font-size:20px">Po aplikacijah</h3>${g.l.map(x=>`<button class="row" data-h="${esc(x.h.id)}"><b>${esc(name(x.h.app))}</b><b class="r">${mon(x.v)}</b><span class="s mut">${nf(x.h.qty,0,4)} po ${nf(x.h.avg)} ${esc(x.h.cur)}</span></button>`).join('')}`;$('dD').showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.tagName==='DIALOG')e.target.close();return}const d=b.dataset;
+ if('x'in d)b.closest('dialog').close();else if(d.t){S.tab=d.t;keep();render();scrollTo(0,0)}else if('a'in d){S.app=d.a;keep();render()}else if(d.e){S.app=d.e;keep();render();scrollTo(0,0)}else if(d.s){S.open=S.open===d.s?'':d.s;keep();render()}else if(d.g)detail(d.g);else if(d.h){}else if('add'in d)openH()});
+$('add').onclick=()=>openH();$('newApp').onclick=()=>openA();$('ref').onclick=refresh;$('q').oninput=render;$('srt').value=S.sort;$('srt').onchange=()=>{S.sort=$('srt').value;keep();render()};
+for(const[i,k,v]of[['cEUR','cur','EUR'],['cUSD','cur','USD'],['mD','m','d'],['mG','m','g']])$(i).onclick=()=>{S[k]=v;keep();render()};
+const FF=['fapp','fqty','favg','fcur','fsec','fnew','bq','bp','fsym','fname','fman'];
+function restore(){if(pend&&got.a&&got.h){const p=pend;pend=null;openH(H.find(h=>h.id===p.id));pick=p.pick;for(const i of FF)$(i).value=p.v[i];$('lNew').hidden=$('fsec').value!=='+'}}
+claude_hot();function claude_hot(){const h=window.claude?.hot;h?.snapshot?.(()=>$('dH').open?{id:edit?.id,pick,v:Object.fromEntries(FF.map(i=>[i,$(i).value]))}:{});h?.ready?.(d=>{if(d?.v){pend=d;restore()}})}
+async function start(){$('add').disabled=$('newApp').disabled=true;const slow=setTimeout(()=>{if(!got.h){err='Podatki se nalagajo dlje kot običajno …';status()}},1e4);
+ window.claude?.use?.('mcp').then(m=>{mcp=m;if(!m){err='Žive cene tukaj niso na voljo.';status()}refresh()});
+ db=await window.claude?.use?.('db');if(!db){clearTimeout(slow);err='Podatki niso na voljo. Odpri stran, ko si prijavljena v Claude.';$('tot').textContent='–';return status()}
+ const sub=(c,k,f)=>c.onSnapshot(s=>{f(s);if(!s.metadata.fromCache){const first=!got[k];got[k]=1;clearTimeout(slow);if(first){$('add').disabled=$('newApp').disabled=!(got.a&&got.h);status();refresh();restore()}}render()},()=>{err='Povezava s podatki je prekinjena. Ponovno odpri aplikacijo.';status()}),m=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+ sub(db.collection('apps'),'a',s=>A=m(s).sort((a,b)=>a.n-b.n));sub(db.collection('holdings'),'h',s=>H=m(s));sub(db.doc('state/live'),'l',s=>{const d=s.data();if(d&&(d.at||0)>=(L.at||0))L=d});sub(db.collection('years'),'y',s=>Y=m(s).sort((a,b)=>a.year-b.year));sub(db.collection('history'),'d',s=>D=m(s));
+ setInterval(()=>{if(!document.hidden)refresh()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(L.at||0)>3e4)refresh()})}
+start()}</script></body></html>
